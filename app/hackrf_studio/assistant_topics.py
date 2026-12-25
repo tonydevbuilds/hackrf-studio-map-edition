@@ -187,13 +187,63 @@ TOPICS: list[Topic] = [
       "3. Planes appear as they're heard. Click a row to find one on the map.\n"
       "Type your location on the Map tab to get distances.",
       (("Start the plane receiver", "preset", "ADS-B aircraft map (1090 MHz)"), ("Open the Map", "page", "map"))),
-    T("mappack", "Add a map pack to the map",
-      "map pack packs layers wisconsin state pipes sewer water zoning lakes offline import add zip repeaters towers",
-      "A map pack adds layers for one area, such as pipes, zoning, lakes and radio sites.\n"
+    T("maplayers", "Switch parts of the Wisconsin map on and off",
+      "wisconsin layer switch switches toggle turn off on hide show take zoning single family homes business industrial part",
+      "The Wisconsin map has its own list of switches.\n"
+      "1. Open the Map and press Wisconsin layers, at the top left of the map.\n"
+      "2. Use a switch to put a layer on the map or take it off.\n"
+      "3. When a layer is on, its parts show under it with their own switches, such as each zoning type.\n"
+      "4. Tap anything on the map to see what it is.\n"
+      "All on, All off and Reset change the whole list. Planes, ships and drones have switches under Live from your radio.",
+      (("Open the Map", "page", "map"),)),
+    T("mapwhat", "What layers are on the Wisconsin map",
+      "what layers wisconsin map show sewer water pipes electric power lines gas railroad zoning lake lakes depth boat launch "
+      "launches shipwreck shipwrecks explain new mapping maps mississippi river data center centers cell coverage cable house numbers cameras",
+      "The layers cover:\n"
+      "Utilities: sewer, water, electric, gas, cell and radio towers, radio frequencies, data centers, and internet and cell coverage.\n"
+      "Getting around: highways, streets, house numbers, railroads, airports, buses, road work and traffic cameras.\n"
+      "Land and water: zoning, lakes, lake depths, boat launches, shipwrecks, the Mississippi River, parks and dams.\n"
+      "Pipes, house numbers and other fine detail appear when you zoom in. Some places are missing because they "
+      "don't share their maps. Call 811 before you dig, and don't use it for navigation.",
+      (("Open the Map", "page", "map"),)),
+    T("netplanes", "See planes without an antenna (planes from the internet)",
+      "no planes internet online adsb.lol adsblol lol volunteer network flightradar flightradar24 without antenna missing",
+      "Volunteers' receivers share the planes they hear through adsb.lol.\n"
+      "1. Open the Map and press Wisconsin layers.\n"
+      "2. Turn on Planes from the internet. It starts off.\n"
+      "3. Wait about 15 seconds. Tap a plane for its callsign, type, height and speed.\n"
+      "Planes your own radio hears are under Aircraft and are drawn larger. There are gaps where nobody has a receiver. "
+      "If the network is busy, the app waits and tries again. While it's on, adsb.lol is sent the rough middle of the map.",
+      (("Open the Map", "page", "map"),)),
+    T("mapslow", "Fix a slow or stuttering map",
+      "map stutter stuttering stutters lag laggy slow choppy refreshing refresh black bars smooth",
+      "Every layer that is on has to be drawn, so fewer layers make a smoother map.\n"
+      "1. Press Wisconsin layers, then All off.\n"
+      "2. Turn on only the layers you need.\n"
+      "3. Zoom in. The whole state with everything on is the slowest view.\n"
+      "Planes from the internet move about every 15 seconds. That pause is normal.",
+      (("Open the Map", "page", "map"),)),
+    T("maprepeaters", "Find radio frequencies on the map",
+      "ham repeater repeaters frequency frequencies on the map radio sites police fire tower tone offset licensed transmitter",
+      "1. Open the Map, press Wisconsin layers and turn on Radio frequencies.\n"
+      "2. Zoom in. Ham repeaters show their call sign and frequency.\n"
+      "3. Tap a site for its frequencies. A repeater also shows its tone and the frequency you transmit on.\n"
+      "4. To listen, type the frequency in the MHz box and press Enter.\n"
+      "A license doesn't mean the channel is in use, and many police systems are encrypted. You need a ham license to use a repeater.",
+      (("Open the Map", "page", "map"),)),
+    T("mapoffline", "Use the map without internet",
+      "map offline no internet without connection plain background field travel",
+      "1. Open the Map and press Wisconsin layers.\n"
+      "2. Turn on Plain background.\n"
+      "The Wisconsin layers are stored on this computer, so they keep working. Street and satellite pictures and "
+      "Planes from the internet need a connection. Planes your own antenna hears don't.",
+      (("Open the Map", "page", "map"),)),
+    T("mappack", "Add or remove a map pack",
+      "map pack packs add remove install zip state wisconsin import",
+      "A map pack is a .zip file with the layers for one area.\n"
       "1. Open the Map and press Map packs, then Add a map pack.\n"
-      "2. Choose the pack's .zip file.\n"
-      "3. Press the pack's name on the map to switch its layers on and off.\n"
-      "Tick Plain background to use it without internet.",
+      "2. Choose the .zip file. Leave it zipped.\n"
+      "The same menu goes to a map or removes it.",
       (("Open the Map", "page", "map"),)),
     T("airband", "Listen to pilots and air traffic control",
       "airband tower atc air traffic control pilot pilots airport aviation voice approach aircraft radio 118 137",
@@ -391,7 +441,8 @@ TOPICS: list[Topic] = [
       "3. Press Scan.\n"
       "P25 Phase 1 and analog calls play. Phase 2, DMR and NXDN show which group is talking, without sound. "
       "Encrypted calls can't be heard by anyone without the key.",
-      (("Open the Trunk scanner", "page", "trunkscan"),)),
+      (("Open the Trunk scanner", "page", "trunkscan"),
+       ("Find police sites on the map", "ask", "Find radio frequencies on the map"))),
     T("cc", "Find a control channel",
       "control channel control channels lock find trunk system p25 smartnet edacs talkgroup talkgroups",
       "1. Open Trunk scanner and press Find control channels. It sweeps the usual bands.\n"

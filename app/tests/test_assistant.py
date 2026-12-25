@@ -41,6 +41,28 @@ def test_common_questions_find_the_right_topic():
     assert not wrong, wrong
 
 
+def test_questions_about_the_wisconsin_map_find_the_right_topic():
+    want = {"how do I use the wisconsin map": "maplayers", "how do I turn off layers on the map": "maplayers",
+            "take single family homes off the zoning": "maplayers", "what layers are on the map": "mapwhat",
+            "show me sewer and water pipes": "mapwhat", "where are the boat launches": "mapwhat",
+            "where are the data centers": "mapwhat", "explain the new mapping": "mapwhat", "why are there no planes on the map": "netplanes",
+            "planes from the internet": "netplanes", "what is adsb.lol": "netplanes",
+            "the map is stuttering": "mapslow", "black bars on the map": "mapslow", "the map is slow": "mapslow",
+            "ham repeater frequencies on the map": "maprepeaters", "what radio frequencies are on the map": "maprepeaters",
+            "use the map without internet": "mapoffline", "add a map pack": "mappack"}
+    wrong = {q: G.answer(q, CTX).topics for q, t in want.items() if G.answer(q, CTX).topics[:1] != [t]}
+    assert not wrong, wrong
+
+
+def test_the_map_names_in_the_answers_exist():
+    here = os.path.join(os.path.dirname(__file__), "..", "hackrf_studio")
+    shown = "".join(open(os.path.join(here, f), encoding="utf-8").read()
+                    for f in ("web/map.html", "web/mappack.js", "aircraft_view.py"))
+    for name in ("All on", "All off", "Reset", "Plain background", "Planes from the internet", "Map packs",
+                 "Add a map pack", "Aircraft", "Live from your radio"):
+        assert name in shown and any(name in t.text for t in TOPICS), name
+
+
 def test_every_topic_is_found_by_its_own_title():
     for t in TOPICS:
         assert G.answer(t.title, CTX).topics[:1] == [t.id], t.title
