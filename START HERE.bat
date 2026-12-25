@@ -1,5 +1,5 @@
 @echo off
-title HackRF Studio GPU with the Wisconsin map
+title HackRF Studio Map Edition
 setlocal
 cd /d "%~dp0"
 if not exist "app\hackrf_studio\__main__.py" goto :notunzipped
