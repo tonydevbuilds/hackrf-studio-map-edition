@@ -492,7 +492,7 @@
   map.createPane('mappack').style.zIndex = 350;
   map.getPane('mappack').style.pointerEvents = 'none';
   const Canvas = L.Renderer.extend({
-    options: { padding: .22, pane: 'mappack' },
+    options: { padding: .4, pane: 'mappack' },
     _initContainer() { this._container = document.createElement('canvas'); },
     _update() {
       if (this._map._animatingZoom && this._bounds) return;
@@ -505,6 +505,8 @@
       g.scale(r, r); g.lineCap = g.lineJoin = 'round';
       const V = { z, s, ox, oy, W: size.x, H: size.y, v, sees: q => q[2] >= v[0] && q[0] <= v[2] && q[3] >= v[1] && q[1] <= v[3] };
       for (const p of Object.values(packs)) p.paint(g, V);
+      const plain = Object.values(packs).some(p => p.plain);
+      map.getContainer().style.background = plain ? css.out : '';        // the same shade past the edge while zooming
     },
   });
   const canvas = new Canvas().addTo(map);
@@ -514,6 +516,12 @@
   // The app watches the page's title to remember which layers are on.
   const report = () => { document.title = 'mappacks:' + JSON.stringify(states()); };
 
+  // A long drag: draw again before the edge of the canvas comes into view, not only when the mouse is let go.
+  map.on('move', () => {
+    if (!canvas._bounds || map._animatingZoom || !Object.keys(packs).length) return;
+    const size = map.getSize(), tl = map.containerPointToLayerPoint([0, 0]), b = canvas._bounds, room = size.x * .08;
+    if (tl.x - room < b.min.x || tl.y - room < b.min.y || tl.x + size.x + room > b.max.x || tl.y + size.y + room > b.max.y) canvas._update();
+  });
   map.on('moveend', () => { for (const p of Object.values(packs)) p.areas(); });
   map.on('baselayerchange', e => {
     dark = e.name === 'Dark' || e.name === 'Satellite'; css = dark ? DARK : LIGHT;

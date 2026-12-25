@@ -76,3 +76,14 @@ def test_internet_planes_show_apart_from_the_ones_your_radio_hears(page):  # noq
     page.js("updateNetPlanes([], 'No internet'); return 1")
     assert page.js("return document.querySelectorAll('.plane.net').length") == 0
     assert "No internet" in page.js("return document.getElementById('info').textContent")
+
+
+def test_a_plane_moves_instead_of_being_drawn_again(page):  # noqa: F811
+    planes = N.parse(ANSWER)
+    page.js(f"map.addLayer(netLayer); updateNetPlanes({json.dumps(planes)}, '');"
+            "document.querySelectorAll('.plane.net').forEach(e => { e.parentElement.kept = 1; }); return 1")
+    before = page.js("return map.project(netPlanes.A1B2C3.getLatLng(), 10).x")
+    planes[0]["lon"] += 0.2
+    page.js(f"updateNetPlanes({json.dumps(planes[:1])}, ''); return 1")
+    assert page.js("return [...document.querySelectorAll('.plane.net')].map(e => e.parentElement.kept || 0)") == [1]
+    assert page.js("return map.project(netPlanes.A1B2C3.getLatLng(), 10).x") > before

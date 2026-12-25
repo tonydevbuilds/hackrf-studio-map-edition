@@ -277,3 +277,26 @@ def test_removing_a_pack_clears_the_map_and_its_panel(page):
     page.js("mapPackRemove('testland'); return 1")
     assert page.js("return [document.querySelectorAll('.mp').length, Object.keys(mapPackState()).length]") == [0, 0]
     assert page.painted() == 0
+
+
+DRAG = ("map.fire('movestart'); let i = 0; window.worst = 0; const step = () => { map._rawPanBy(L.point(30, 0)); map.fire('move');"
+        " const c = document.querySelector('.leaflet-mappack-pane canvas').getBoundingClientRect(), m = map.getContainer()"
+        ".getBoundingClientRect(); worst = Math.max(worst, m.right - c.right); if (++i < 40) requestAnimationFrame(step);"
+        " else window.dragged = true; }; step(); return 1")
+
+
+def test_dragging_a_long_way_never_uncovers_the_edge(page):
+    page.add()
+    page.until(page.painted)
+    page.js(DRAG)                                                 # 1200 pixels without letting go
+    page.until(lambda: page.js("return !!window.dragged"))
+    assert page.js("return worst") <= 0
+
+
+def test_the_plain_background_leaves_no_black_edges(page):
+    page.add({"on": [], "plain": True})
+    page.until(page.painted)
+    bg = "return getComputedStyle(map.getContainer()).backgroundColor"
+    page.until(lambda: page.js(bg) == "rgb(19, 23, 26)")
+    page.switch("Plain background")
+    page.until(lambda: page.js(bg) != "rgb(19, 23, 26)")

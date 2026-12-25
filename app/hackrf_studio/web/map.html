@@ -164,22 +164,38 @@ function netPlanesArea() {
   const c = map.getCenter(), b = map.getBounds();
   return [c.lat, c.lng, map.distance(c, b.getNorthEast()) / 1852];
 }
+const netPlanes = {};                              // icao -> marker, moved rather than drawn again
+function netClear(keep) {
+  for (const k of Object.keys(netPlanes)) if (!keep || !keep.has(k)) { netLayer.removeLayer(netPlanes[k]); delete netPlanes[k]; }
+}
 function updateNetPlanes(list, note) {
-  netLayer.clearLayers();
-  let n = 0;
+  const seen = new Set(), names = map.getZoom() >= 9;
   for (const a of list) {
     if (planes[a.icao]) continue;                 // our own radio hears it: drawn once, from there
-    n++;
+    seen.add(a.icao);
+    const look = `${a.track}/${altColor(a.altitude)}/${a.icao === selected}`;
+    let m = netPlanes[a.icao];
+    if (m && m.names !== names) { netLayer.removeLayer(m); m = null; }
+    if (!m) {
+      m = netPlanes[a.icao] = L.marker([a.lat, a.lon], { icon: icon(a, 'net'), zIndexOffset: -500 }).addTo(netLayer)
+        .bindTooltip('', { className: 'lbl', direction: 'right', offset: [10, 0], permanent: names }).bindPopup('');
+      m.names = names;
+    } else {
+      m.setLatLng([a.lat, a.lon]);
+      if (m.look !== look) m.setIcon(icon(a, 'net'));
+    }
+    m.look = look;
+    const text = label(a);
+    if (m.text !== text) { m.text = text; m.setTooltipContent(text); }
     const rows = [a.reg, a.type, a.altitude == null ? '' : a.altitude ? a.altitude + ' ft' : 'on the ground',
                   a.speed == null ? '' : a.speed + ' kt'].filter(Boolean).map(esc).join('<br>');
-    L.marker([a.lat, a.lon], { icon: icon(a, 'net'), zIndexOffset: -500 }).addTo(netLayer)
-      .bindTooltip(label(a), { className: 'lbl', direction: 'right', offset: [10, 0], permanent: map.getZoom() >= 9 })
-      .bindPopup(`<b>${esc(a.callsign || a.icao)}</b><br>${rows}<br>Data: adsb.lol (ODbL)`);
+    m.setPopupContent(`<b>${esc(a.callsign || a.icao)}</b><br>${rows}<br>Data: adsb.lol (ODbL)`);
   }
-  netNote = note || (n ? `${n} planes from the internet` : '');
+  if (!note || !list.length) netClear(seen);
+  netNote = note || (seen.size ? `${seen.size} planes from the internet` : '');
   showInfo();
 }
-map.on('overlayremove layerremove', e => { if (e.layer === netLayer) { netLayer.clearLayers(); netNote = ''; showInfo(); } });
+map.on('overlayremove layerremove', e => { if (e.layer === netLayer) { netClear(); netNote = ''; showInfo(); } });
 
 // ---- ships (AIS) ------------------------------------------------------------
 const ships = {};
