@@ -15,4 +15,4 @@ This version can transmit. It is off every time the app opens, and you need a li
 
 For general reference only. Some places are missing, and some maps are a few years old. Call 811 before you dig, and don't use it for navigation.
 
-Map data: OpenStreetMap contributors, ([ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), live planes from adsb.lol (ODbL), HearHam, ComputeAtlas ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed), Overture Maps, DeFlock, and public agencies. The full source list is at the bottom of the map's layer list.
+Map data: OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), live planes from adsb.lol (ODbL), HearHam, ComputeAtlas ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed), Overture Maps, DeFlock, and public agencies. The full source list is at the bottom of the map's layer list.
