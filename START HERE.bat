@@ -34,12 +34,28 @@ echo ready> "%HOME_DIR%\ready-gpu.txt"
 
 :map
 set "MAPS=%USERPROFILE%\Documents\HackRF Studio\Maps"
-if exist "%MAPS%\wisconsin\pack.json" goto :go
+if exist "%MAPS%\wisconsin\pack.json" goto :urh
 echo   Putting the Wisconsin map in place...
 xcopy "map\wisconsin" "%MAPS%\wisconsin\" /E /I /Q /Y >nul
 if errorlevel 1 echo   The map could not be copied. The program will open without it.
 
+:urh
+set "URHDIR=%HOME_DIR%\env-urh"
+if exist "%HOME_DIR%\ready-urh.txt" goto :go
+echo   Adding Universal Radio Hacker, for taking apart signals. One time, a few minutes...
+if exist "%URHDIR%" rmdir /s /q "%URHDIR%"
+"%MM%" create -y -q -p "%URHDIR%" -f "tools\parts-urh.yml"
+if errorlevel 1 goto :nourh
+"%URHDIR%\python.exe" -m pip install -q --no-warn-script-location --disable-pip-version-check --only-binary=:all: "urh==2.10.0" "PyQt6==6.10.*" "PyQt6-Qt6==6.10.*"
+if errorlevel 1 goto :nourh
+echo ready> "%HOME_DIR%\ready-urh.txt"
+goto :go
+:nourh
+echo   Radio Hacker could not be added just now. HackRF Studio will still open,
+echo   and START HERE will try again next time.
+
 :go
+if exist "%HOME_DIR%\ready-urh.txt" set "HACKRF_STUDIO_URH=%HOME_DIR%\env-urh\python.exe"
 echo.
 nvidia-smi -L >nul 2>nul
 if errorlevel 1 echo   No NVIDIA card or driver found. It will run on the processor instead.

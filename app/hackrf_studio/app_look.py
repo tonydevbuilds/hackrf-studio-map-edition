@@ -350,10 +350,50 @@ class LookMixin:
             self.status("Original flowgraph put back.", 6000)
 
     def _release_for_gnuradio(self):
+        self._release_radio("GNU Radio")
+
+    def _release_radio(self, who: str):
         self._stop_transmit()
         if self.start_btn.isChecked():
-            self.start_btn.setChecked(False)          # let go of the HackRF so GNU Radio can open it
-            self.status("Stopped the radio so GNU Radio can use the HackRF. Press Start here when you're done.", 10000)
+            self.start_btn.setChecked(False)          # let go of the HackRF so the other program can open it
+            self.status(f"Stopped the radio so {who} can use the HackRF. Press Start here when you're done.", 10000)
+
+    # ---- Universal Radio Hacker (radiohacker.py) -------------------------------------
+    def open_radio_hacker(self, entry=None):
+        from . import radiohacker as R
+        title = "Universal Radio Hacker"
+        hacker = R.find()
+        if hacker is None:
+            QtWidgets.QMessageBox.information(
+                self, title, "Universal Radio Hacker isn't installed yet.\n\nClose HackRF Studio and double-click "
+                "START HERE again: it adds it. (Running from source: see the User Guide.)")
+            return
+        path = None
+        if entry is not None:
+            if entry.size > R.BIG and QtWidgets.QMessageBox.question(
+                    self, title, f"This recording is {entry.size / 1e9:.1f} GB, and all of it is loaded into memory. "
+                    "A few seconds is usually plenty.\n\nOpen it anyway?") != QtWidgets.QMessageBox.Yes:
+                return
+            try:
+                path = R.prepare(entry, R.folder())
+            except (OSError, ValueError) as e:
+                QtWidgets.QMessageBox.warning(self, title, str(e))
+                return
+        self._release_radio(title)
+        try:
+            proc = R.launch(hacker, path, entry and entry.rate, entry and entry.freq)
+        except OSError as e:
+            QtWidgets.QMessageBox.warning(self, title, f"Couldn't start it:\n{hacker.program}\n\n{e}")
+            return
+        self.status("Opening Universal Radio Hacker… (it can take 10-20 seconds the first time)", 15000)
+        if path and not hacker.python:
+            QtWidgets.QMessageBox.information(self, title, f"In it, press File > Open and choose:\n{path}")
+
+        def check(proc=proc):
+            if proc.poll() not in (None, 0):
+                QtWidgets.QMessageBox.warning(self, title, f"It stopped right away.\n\nWhat it said:\n"
+                                              f"{R.read_log() or '(nothing)'}\n\nThe full log is in {R.log_path()}.")
+        QtCore.QTimer.singleShot(12000, check)
 
     def _open_flowgraph_file(self):
         from . import grc

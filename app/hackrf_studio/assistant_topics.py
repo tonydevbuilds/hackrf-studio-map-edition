@@ -158,6 +158,15 @@ TOPICS: list[Topic] = [
       "3. Save it again another time under the same name. Each example teaches it how that signal varies.\n"
       "My signals… lists them to rename, delete or export. Only the signal's shape is kept, never a code.",
       (("Open My signals", "call", "on_my_signals"),)),
+    T("radiohacker", "Take apart an unknown signal (Universal Radio Hacker)",
+      "universal radio hacker urh take apart decode unknown signal bits protocol reverse engineer doorbell remote analyze",
+      "Universal Radio Hacker shows a signal's pulses and works out its bits.\n"
+      "1. Tune to the signal, press Record IQ, set the signal off, then stop. A few seconds is plenty.\n"
+      "2. Open Recordings, pick that file and press Radio Hacker.\n"
+      "3. The bits show under the waveform. If they look wrong, press Autodetect parameters or change Modulation.\n"
+      "Press Start here again when you're done, as only one program can use the HackRF at a time. "
+      "It can also transmit: replay only your own devices, and most bands need a license.",
+      (("Open Recordings", "page", "recordings"),)),
     T("mystery", "Go to the strongest signal and name it",
       "mystery signal strongest around me what's out there surprise next guess",
       "Press Mystery signal under Tuning, or I. The app goes to the strongest signal on screen, listens for a moment and "

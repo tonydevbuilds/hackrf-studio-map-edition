@@ -156,6 +156,7 @@ class ReceiversMixin:
         self._build_v06_tabs()
         self.recordings = RecordingsView(self.settings, lambda: self.dir_edit.text())
         self.recordings.openIqRequested.connect(self.open_recording)
+        self.recordings.radioHackerRequested.connect(self.open_radio_hacker)
         self.tabs.addTab(self.recordings, "🎞 Recordings")
         self.tray = None
         if QtWidgets.QSystemTrayIcon.isSystemTrayAvailable():

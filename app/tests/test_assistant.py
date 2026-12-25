@@ -65,6 +65,14 @@ def test_the_map_names_in_the_answers_exist():
         assert name in shown and any(name in t.text for t in TOPICS), name
 
 
+def test_questions_about_taking_signals_apart():
+    want = {"universal radio hacker": "radiohacker", "how do I use urh": "radiohacker",
+            "take apart an unknown signal": "radiohacker", "reverse engineer my doorbell signal": "radiohacker",
+            "go to a mystery signal": "mystery"}
+    wrong = {q: G.answer(q, CTX).topics for q, t in want.items() if G.answer(q, CTX).topics[:1] != [t]}
+    assert not wrong, wrong
+
+
 def test_every_topic_is_found_by_its_own_title():
     for t in TOPICS:
         assert G.answer(t.title, CTX).topics[:1] == [t.id], t.title

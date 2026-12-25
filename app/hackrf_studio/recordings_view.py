@@ -356,6 +356,7 @@ class _Item(QtWidgets.QTableWidgetItem):
 
 class RecordingsView(QtWidgets.QWidget):
     openIqRequested = QtCore.Signal(str)     # path of an IQ recording to play back in the app
+    radioHackerRequested = QtCore.Signal(object)     # the RecEntry to take apart
 
     POLL_MS = 2000                           # while the tab is visible (files being recorded grow)
 
@@ -466,6 +467,9 @@ class RecordingsView(QtWidgets.QWidget):
 
         self.open_act = act("▶ Play / Open", "IQ recordings play back in HackRF Studio (like a live radio); "
                             "other files open in their usual app", self.open_selected, QtCore.Qt.Key_Return)
+        self.hack_act = act("🔬 Radio Hacker", "Take this signal apart in Universal Radio Hacker: see its pulses, "
+                            "work out the bits and the protocol. It gets a copy of the recording.",
+                            lambda: self.radioHackerRequested.emit(self.current_entry()))
         self.show_act = act("Show in folder", "Open the folder with this file selected", self.show_selected)
         self.rename_act = act("Rename…", "Give the recording a new name (both files of an IQ recording are "
                               "renamed together)", self.rename_selected, QtCore.Qt.Key_F2)
@@ -473,7 +477,7 @@ class RecordingsView(QtWidgets.QWidget):
                               self.delete_selected, QtGui.QKeySequence.Delete)
         self.copy_act = act("Copy path", "Copy the file's full path to the clipboard", self.copy_paths,
                             QtGui.QKeySequence.Copy)
-        self.actions_ = [self.open_act, self.show_act, self.rename_act, self.delete_act, self.copy_act]
+        self.actions_ = [self.open_act, self.hack_act, self.show_act, self.rename_act, self.delete_act, self.copy_act]
 
         bar = QtWidgets.QHBoxLayout()
         self.buttons = {}
@@ -680,6 +684,8 @@ class RecordingsView(QtWidgets.QWidget):
             a.setEnabled(on)
             self.buttons[a].setEnabled(on)
         e = sel[0] if one else None
+        self.hack_act.setEnabled(e is not None and e.playable_iq)
+        self.buttons[self.hack_act].setEnabled(self.hack_act.isEnabled())
         self.open_act.setText("▶ Play" if e is not None and e.playable_iq else "▶ Play / Open")
         self.buttons[self.open_act].setText(self.open_act.text())
         self._preview(e, len(sel))

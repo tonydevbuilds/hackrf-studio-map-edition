@@ -516,6 +516,7 @@ class MainWindow(LookMixin, GpuMixin, UpdatesMixin, ReceiversMixin, DronesMixin,
         t.addSeparator()
         t.addAction("Decode a recording…", lambda: self.open_replay())
         t.addAction("Identify the signal I'm tuned to", self.identify_here)
+        t.addAction("Universal Radio Hacker (take apart a signal)", lambda: self.open_radio_hacker())
         t.addAction("Antenna length calculator…", self.on_antenna_calculator)
         t.addSeparator()
         self.macro_menu = t.addMenu("Macros")
