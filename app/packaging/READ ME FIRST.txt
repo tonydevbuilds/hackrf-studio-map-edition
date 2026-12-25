@@ -1,0 +1,31 @@
+HackRF Studio 2 (portable Windows build) - receives and transmits
+
+Install: unzip the whole folder somewhere to keep it, for example
+    %LOCALAPPDATA%\Programs\HackRF Studio 2
+(right-click the zip > Extract All; don't run it from inside the zip), then run
+"HackRF Studio 2.exe" in that folder. The first time, it adds "HackRF Studio 2" to the
+Start menu and asks whether you'd also like a desktop icon. Changed your mind?
+Tools > Create desktop icon. Nothing else needs installing, except on a PC that
+has never used a HackRF:
+
+  1. Plug in the HackRF and run  tools\hackrf_info.exe  from this folder
+     (double-click or run it in a Command Prompt).
+  2. If it says "No HackRF boards found", install the WinUSB driver once with
+     Zadig (https://zadig.akeo.ie/): Options > List All Devices, pick
+     "HackRF One", target driver "WinUSB", Install Driver.
+
+This is version 2. The original HackRF Studio (0.x) only receives; both can be installed
+side by side. Transmitting is off at every start and asks before the first send: read the
+Transmit tab before you use it.
+
+No HackRF? Choose "Simulator (no hardware)" as the device, or open a recording.
+The map (aircraft, ships, APRS, drones) needs an internet connection for map tiles.
+The Band survey tab and the Drones > Signal finder use hackrf_sweep.exe, included in this folder.
+FPV video and the drone Remote ID receiver run the HackRF at 20 Msps: use a matching
+antenna (2.4 GHz for Remote ID, 5.8 GHz / 1.2 GHz ... for video).
+Settings and "My frequencies" are stored per Windows user.
+If the app fails to start, the error is in %APPDATA%\HackRF Studio\crash-2.log.
+
+The status bar shows the processor load (this app, and the grey line the whole PC).
+Frequencies a little off? Source > Frequency correction (ppm): tune to a station you
+know and adjust until it sits on its frequency (it shows up too low: raise it).

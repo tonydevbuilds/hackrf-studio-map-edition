@@ -1,0 +1,32 @@
+HackRF Studio 2 GPU (receives and transmits)
+
+This is the GPU edition. It is a separate app from the standard HackRF Studio 2, so
+both can be installed side by side and compared:
+
+  - Unzip it to its own folder, for example
+        %LOCALAPPDATA%\Programs\HackRF Studio 2 GPU
+    (not over the standard HackRF Studio 2 folder).
+  - Run "HackRF Studio 2 GPU.exe". The first time, it adds "HackRF Studio 2 GPU" to
+    the Start menu and asks whether you'd also like a desktop icon
+    (later: Tools > Create desktop icon).
+  - Your frequency list, recordings and logs are shared with the standard app.
+    Settings start as a copy of the standard app's and are then kept separately.
+  - Help > Check for updates updates only the GPU edition.
+
+It uses an NVIDIA graphics card (CUDA) for the heavy work: the waterfall, the
+listening filters, the multi-channel decoders (trunking, ACARS, railroad, EOT,
+trunk scanner) and FPV video. On start it times each job on the card and on the
+processor, checks both give the same answer, and uses whichever is faster. The
+status bar shows the card, and live processor and GPU load (click them).
+Tools > GPU acceleration shows each job and lets you adjust the split:
+  - the on/off switch for the GPU,
+  - each kind of job on Automatic, Processor or GPU,
+  - Balance: lean to the processor, or send more to the GPU to free the processor,
+  - GPU memory cap: the most graphics memory this app may hold,
+  - "Reset to automatic" and "Measure again".
+(The driver shares the card's CUDA cores between programs; no app can reserve a
+number of them, so these settings regulate which work goes to the card instead.)
+
+Needs an NVIDIA card (GTX 900 series or newer) and a driver from 2023 or newer.
+Without one, everything runs on the processor, like the standard app.
+If it fails to start, the error is in %APPDATA%\HackRF Studio\crash-2-gpu.log.

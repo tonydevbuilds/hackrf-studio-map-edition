@@ -1,0 +1,11 @@
+# For pip-only installs WITHOUT the HackRF (simulator and file playback still work).
+# For the HackRF itself use environment.yml: SoapySDR isn't on PyPI.
+numpy
+scipy
+PySide6>=6.6
+pyqtgraph>=0.13.7
+sounddevice>=0.4.6
+openpyxl
+sgp4>=2.22
+pyserial>=3.5
+psutil

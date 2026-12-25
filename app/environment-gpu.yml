@@ -1,0 +1,40 @@
+# conda environment for HackRF Studio 2 GPU (NVIDIA CUDA through CuPy)
+#   conda env create -f environment-gpu.yml
+# Same as environment.yml plus CuPy and the CUDA 12 libraries it uses (cuFFT, NVRTC, runtime).
+name: hackrf-studio-gpu
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - scipy
+  - soapysdr                 # SDR hardware abstraction + Python bindings
+  - soapysdr-module-hackrf   # SoapySDR plugin for HackRF One
+  - hackrf                   # libhackrf + hackrf_info / hackrf_sweep tools
+  # other radios (0.6): RTL-SDR, Airspy R2/Mini, Airspy HF+, LimeSDR, ADALM-Pluto, bladeRF
+  # (SDRplay needs SDRplay's own API, which can't be bundled; see README)
+  - soapysdr-module-rtlsdr
+  - soapysdr-module-airspy
+  - soapysdr-module-airspyhf
+  - soapysdr-module-lms7
+  - soapysdr-module-plutosdr
+  - soapysdr-module-bladerf
+  - openpyxl                 # Excel import/export of the frequency list
+  - psutil                   # processor load on the status bar (optional: os.times() without it)
+  # GPU (CUDA 12.9 covers GTX 900 series up to RTX 50 series; needs an NVIDIA driver from 2023 or newer)
+  - cuda-version=12.9
+  - cupy-core
+  - nvmath-python-core     # CuPy 14.3+ (conda-forge) does its FFTs through nvmath's cuFFT bindings
+  - libcufft
+  - cuda-nvrtc
+  - cuda-cudart
+  - pyopengl               # the 3D waterfall is drawn by the graphics card (wf3d.py)
+  - pip
+  - pip:
+      - PySide6>=6.6         # Qt GUI, includes Qt WebEngine for the aircraft map
+                             # (Windows: tools/fix_qt_dll_conflict.py keeps conda's ICU DLLs from breaking it)
+      - pyqtgraph>=0.13.7    # fast spectrum + waterfall plots
+      - sounddevice>=0.4.6   # speaker output (bundles PortAudio on Windows)
+      - sgp4>=2.22           # weather satellite pass prediction
+      - pyserial>=3.5        # USB / serial GPS
+      - nvidia-ml-py>=12     # graphics card load on the status bar (optional: nvidia-smi without it)

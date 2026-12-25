@@ -1,0 +1,30 @@
+# conda environment for HackRF Studio 2 (Windows, macOS or Linux)
+#   conda env create -f environment.yml
+name: hackrf-studio
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - scipy
+  - soapysdr                 # SDR hardware abstraction + Python bindings
+  - soapysdr-module-hackrf   # SoapySDR plugin for HackRF One
+  - hackrf                   # libhackrf + hackrf_info / hackrf_sweep tools
+  # other radios (0.6): RTL-SDR, Airspy R2/Mini, Airspy HF+, LimeSDR, ADALM-Pluto, bladeRF
+  # (SDRplay needs SDRplay's own API, which can't be bundled; see README)
+  - soapysdr-module-rtlsdr
+  - soapysdr-module-airspy
+  - soapysdr-module-airspyhf
+  - soapysdr-module-lms7
+  - soapysdr-module-plutosdr
+  - soapysdr-module-bladerf
+  - openpyxl                 # Excel import/export of the frequency list
+  - psutil                   # processor load on the status bar (optional: os.times() without it)
+  - pip
+  - pip:
+      - PySide6>=6.6         # Qt GUI, includes Qt WebEngine for the aircraft map
+                             # (Windows: tools/fix_qt_dll_conflict.py keeps conda's ICU DLLs from breaking it)
+      - pyqtgraph>=0.13.7    # fast spectrum + waterfall plots
+      - sounddevice>=0.4.6   # speaker output (bundles PortAudio on Windows)
+      - sgp4>=2.22           # weather satellite pass prediction
+      - pyserial>=3.5        # USB / serial GPS

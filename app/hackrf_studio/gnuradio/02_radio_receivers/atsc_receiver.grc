@@ -1,0 +1,501 @@
+options:
+  parameters:
+    author: HackRF GNU Radio library
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Same TV receiver for HackRF Studio and the command line
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: no_gui
+    hier_block_src_path: '.:'
+    id: atsc_receiver
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Digital TV receiver, no window
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    state: enabled
+
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: 'The HackRF driver only takes
+
+      whole MHz. A channel is 6 MHz'
+    value: '12000000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1224, 8]
+    state: enabled
+- name: symbol_rate
+  id: variable
+  parameters:
+    comment: Fixed by the TV standard
+    value: 4.5e6/286*684
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1376, 8]
+    state: enabled
+- name: auto_level
+  id: analog_agc_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: '1.0'
+    max_gain: '65536'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    rate: 1e-5
+    reference: '4.0'
+    type: float
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1488, 408]
+    state: enabled
+- name: bb_gain
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: Baseband gain (dB)
+    short_id: ''
+    type: eng_float
+    value: '24'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [688, 8]
+    state: enabled
+- name: channel_filter
+  id: filter_fft_rrc_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: '0.1152'
+    comment: Keeps one TV channel
+    decim: '1'
+    gain: '0.11'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ntaps: '200'
+    nthreads: '1'
+    samp_rate: samp_rate
+    sym_rate: symbol_rate/2
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 408]
+    state: enabled
+- name: deinterleaver
+  id: dtv_atsc_deinterleaver
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1192, 592]
+    state: enabled
+- name: derandomizer
+  id: dtv_atsc_derandomizer
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1784, 592]
+    state: enabled
+- name: equalizer
+  id: dtv_atsc_equalizer
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Cancels echoes
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 592]
+    state: enabled
+- name: field_sync
+  id: dtv_atsc_fs_checker
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [304, 592]
+    state: enabled
+- name: freq
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: Channel center (Hz)
+    short_id: ''
+    type: eng_float
+    value: '473000000.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [232, 8]
+    state: enabled
+- name: hackrf
+  id: soapy_hackrf_source
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: rf_gain > 0
+    bandwidth: samp_rate*0.75
+    center_freq: freq
+    comment: Receive only
+    dev_args: ''
+    gain: if_gain
+    maxoutbuf: '0'
+    minoutbuf: '2097152'
+    samp_rate: samp_rate
+    type: fc32
+    vga: bb_gain
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 408]
+    state: enabled
+- name: if_gain
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: IF gain (dB)
+    short_id: ''
+    type: eng_float
+    value: '32'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [536, 8]
+    state: enabled
+- name: keep_locked
+  id: snippet
+  parameters:
+    alias: ''
+    code: 'tv.keep_locked(self)
+
+      tv.report(self)'
+    comment: 'Locks on again after
+
+      a channel change,
+
+      reports the signal'
+    priority: '0'
+    section: main_after_start
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [992, 8]
+    state: enabled
+- name: pilot_lock
+  id: dtv_atsc_fpll
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Locks onto the
+
+      TV pilot tone'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    rate: samp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [896, 408]
+    state: enabled
+- name: readme_note
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'Digital TV receiver, no window: see README.md in this folder'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 176]
+    state: enabled
+- name: reed_solomon
+  id: dtv_atsc_rs_decoder
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Fixes more errors
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1488, 592]
+    state: enabled
+- name: remove_pilot
+  id: dc_blocker_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    length: '4096'
+    long_form: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1192, 408]
+    state: enabled
+- name: remove_spike
+  id: blocks_correctiq
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: HackRF center spike
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [304, 408]
+    state: enabled
+- name: rf_gain
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: RF amp (0 = off)
+    short_id: ''
+    type: eng_float
+    value: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [384, 8]
+    state: enabled
+- name: segment_sync
+  id: dtv_atsc_sync
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    rate: samp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1784, 408]
+    state: enabled
+- name: to_player
+  id: network_udp_sink
+  parameters:
+    addr: 127.0.0.1
+    affinity: ''
+    alias: ''
+    comment: VLC listens here
+    header: '0'
+    payloadsize: '1316'
+    port: '1234'
+    send_eof: 'False'
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 776]
+    state: enabled
+- name: transport_stream
+  id: dtv_atsc_depad
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [304, 776]
+    state: enabled
+- name: tv
+  id: epy_module
+  parameters:
+    alias: ''
+    comment: 'Channel list and
+
+      lock-on helper'
+    source_code: "\"\"\"US TV channels, a signal quality line, and a helper that locks\
+      \ on again after a channel change.\"\"\"\nimport threading\nimport time\n\n\
+      from gnuradio import dtv\n\n\ndef channel_hz(ch):\n    \"\"\"Middle of a US\
+      \ TV channel (2 to 36), in Hz.\"\"\"\n    ch = int(ch)\n    if ch <= 4:\n  \
+      \      low = 54 + 6 * (ch - 2)\n    elif ch <= 6:\n        low = 76 + 6 * (ch\
+      \ - 5)\n    elif ch <= 13:\n        low = 174 + 6 * (ch - 7)\n    else:\n  \
+      \      low = 470 + 6 * (ch - 14)\n    return (low + 3) * 1e6\n\n\ndef keep_locked(tb):\n\
+      \    \"\"\"Start the decoder afresh whenever good TV packets stop arriving.\n\
+      \n    GNU Radio's ATSC blocks do not recover by themselves once they have lost\
+      \ a signal,\n    so after a channel change (or a fade) they have to be swapped\
+      \ for new ones.\n    \"\"\"\n    ended = threading.Event()\n    busy = threading.Lock()\n\
+      \    plain_stop = tb.stop\n    # The blocks that carry TV packets, in order.\
+      \ Each also passes packet numbers on its second port.\n    packet_blocks = [(\"\
+      field_sync\", dtv.atsc_fs_checker), (\"equalizer\", dtv.atsc_equalizer),\n \
+      \                    (\"viterbi\", dtv.atsc_viterbi_decoder), (\"deinterleaver\"\
+      , dtv.atsc_deinterleaver),\n                     (\"reed_solomon\", dtv.atsc_rs_decoder),\
+      \ (\"derandomizer\", dtv.atsc_derandomizer)]\n\n    def stop():\n        ended.set()\n\
+      \        with busy:                  # never stop half way through a swap\n\
+      \            plain_stop()\n\n    def wiring(change):\n        \"\"\"Apply change\
+      \ (connect or disconnect) to every wire of the swapped blocks.\"\"\"\n     \
+      \   change(tb.channel_filter, tb.pilot_lock, tb.remove_pilot)\n        change(tb.auto_level,\
+      \ tb.segment_sync, tb.field_sync)\n        blocks = [getattr(tb, name) for name,\
+      \ _ in packet_blocks]\n        for a, b in zip(blocks, blocks[1:]):\n      \
+      \      change((a, 0), (b, 0))\n            change((a, 1), (b, 1))\n        change(tb.derandomizer,\
+      \ tb.transport_stream)\n\n    def swap():\n        tb.lock()\n        try:\n\
+      \            wiring(tb.disconnect)\n            tb.pilot_lock = dtv.atsc_fpll(tb.samp_rate)\n\
+      \            tb.segment_sync = dtv.atsc_sync(tb.samp_rate)\n            for\
+      \ name, make in packet_blocks:\n                setattr(tb, name, make())\n\
+      \            wiring(tb.connect)\n        finally:\n            tb.unlock()\n\
+      \n    def watch():\n        seen, quiet_since = 0, time.time()\n        while\
+      \ not ended.wait(0.25):\n            good = tb.reed_solomon.num_packets() -\
+      \ tb.reed_solomon.num_bad_packets()\n            if good != seen:\n        \
+      \        seen, quiet_since = good, time.time()\n            elif time.time()\
+      \ - quiet_since > 2:\n                with busy:\n                    if not\
+      \ ended.is_set():\n                        swap()\n                seen, quiet_since\
+      \ = 0, time.time()\n\n    tb.stop = stop\n    threading.Thread(target=watch,\
+      \ daemon=True).start()\n\n\ndef report(tb, every=1.0):\n    \"\"\"Print one\
+      \ status line a second for HackRF Studio's Digital TV tab:\n    TVSTATUS t=<s>\
+      \ samples=<n> agc=<gain> packets=<n> bad=<n>  (counts are running totals;\n\
+      \    packets restart from 0 when keep_locked() swaps the decoder).\"\"\"\n \
+      \   import sys\n    t0 = time.time()\n\n    def count(name, fn):\n        try:\n\
+      \            return fn(getattr(tb, name))\n        except Exception:  # noqa:\
+      \ BLE001 - block missing or swapped mid-read\n            return -1\n\n    def\
+      \ loop():\n        while True:\n            time.sleep(every)\n            line\
+      \ = \"TVSTATUS t=%.1f samples=%d agc=%.4g packets=%d bad=%d\" % (\n        \
+      \        time.time() - t0, count(\"remove_spike\", lambda b: b.nitems_written(0)),\n\
+      \                count(\"auto_level\", lambda b: b.gain()),\n              \
+      \  count(\"reed_solomon\", lambda b: b.num_packets()),\n                count(\"\
+      reed_solomon\", lambda b: b.num_bad_packets()))\n            try:\n        \
+      \        sys.stdout.write(line + \"\\n\")\n                sys.stdout.flush()\n\
+      \            except Exception:  # noqa: BLE001 - nobody reading any more\n \
+      \               return\n\n    threading.Thread(target=loop, daemon=True).start()\n\
+      \n\ndef quality_label(tb):\n    \"\"\"A line of text that shows how many TV\
+      \ packets arrive undamaged.\"\"\"\n    from PyQt5 import QtCore, QtWidgets\n\
+      \    label = QtWidgets.QLabel(\"Looking for a TV signal...\")\n    last = [0,\
+      \ 0]\n\n    def refresh():\n        total, bad = tb.reed_solomon.num_packets(),\
+      \ tb.reed_solomon.num_bad_packets()\n        if total < last[0]:         # the\
+      \ decoder was started afresh\n            last[:] = [0, 0]\n        new, new_bad\
+      \ = total - last[0], bad - last[1]\n        last[:] = [total, bad]\n       \
+      \ if new <= 0:\n            label.setText(\"No TV signal locked. Try another\
+      \ channel, or change the gain.\")\n        else:\n            good = 100.0 *\
+      \ (new - new_bad) / new\n            hint = \"Good, open VLC\" if good > 99\
+      \ else \"Picture will break up\" if good > 50 else \"Too weak or too strong\"\
+      \n            label.setText(\"Good packets: %.0f%%.  %s\" % (good, hint))\n\n\
+      \    timer = QtCore.QTimer(label)\n    timer.timeout.connect(refresh)\n    timer.start(1000)\n\
+      \    return label\n"
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [840, 8]
+    state: enabled
+- name: viterbi
+  id: dtv_atsc_viterbi_decoder
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Fixes errors
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [896, 592]
+    state: enabled
+
+connections:
+- [auto_level, '0', segment_sync, '0']
+- [channel_filter, '0', pilot_lock, '0']
+- [deinterleaver, '0', reed_solomon, '0']
+- [deinterleaver, '1', reed_solomon, '1']
+- [derandomizer, '0', transport_stream, '0']
+- [equalizer, '0', viterbi, '0']
+- [equalizer, '1', viterbi, '1']
+- [field_sync, '0', equalizer, '0']
+- [field_sync, '1', equalizer, '1']
+- [hackrf, '0', remove_spike, '0']
+- [pilot_lock, '0', remove_pilot, '0']
+- [reed_solomon, '0', derandomizer, '0']
+- [reed_solomon, '1', derandomizer, '1']
+- [remove_pilot, '0', auto_level, '0']
+- [remove_spike, '0', channel_filter, '0']
+- [segment_sync, '0', field_sync, '0']
+- [transport_stream, '0', to_player, '0']
+- [viterbi, '0', deinterleaver, '0']
+- [viterbi, '1', deinterleaver, '1']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0

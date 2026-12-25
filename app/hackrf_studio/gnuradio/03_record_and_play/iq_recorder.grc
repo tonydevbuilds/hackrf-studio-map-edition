@@ -1,0 +1,413 @@
+options:
+  parameters:
+    author: HackRF GNU Radio library
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Record raw radio to disk, to play back and study later
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: iq_recorder
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Radio recorder (IQ)
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    state: enabled
+
+blocks:
+- name: amp_on
+  id: variable_qtgui_check_box
+  parameters:
+    comment: 'Leave off near
+
+      strong transmitters'
+    'false': 'False'
+    gui_hint: 2,0,1,1
+    label: RF amp (+11 dB)
+    'true': 'True'
+    type: bool
+    value: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [784, 8]
+    state: enabled
+- name: bb_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: 'HackRF VGA gain.
+
+      0 to 62 in steps of 2'
+    gui_hint: 1,2,1,2
+    label: Baseband gain (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '2'
+    stop: '62'
+    value: '20'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 8]
+    state: enabled
+- name: freq_mhz
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,0,1,4
+    label: Center frequency (MHz)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '1'
+    step: '0.1'
+    stop: '6000'
+    value: '98.0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [232, 8]
+    state: enabled
+- name: if_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: 'HackRF LNA gain.
+
+      0 to 40 in steps of 8'
+    gui_hint: 1,0,1,2
+    label: IF gain (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '8'
+    stop: '40'
+    value: '24'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [416, 8]
+    state: enabled
+- name: record
+  id: variable_qtgui_check_box
+  parameters:
+    comment: 'Tick to start,
+
+      untick to stop'
+    'false': 'False'
+    gui_hint: 2,3,1,1
+    label: RECORD
+    'true': 'True'
+    type: bool
+    value: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1152, 8]
+    state: enabled
+- name: samp_rate
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: 2,1,1,2
+    label: Width to record
+    label0: ''
+    label1: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[''2 MHz (4 MB/s)'', ''4 MHz (8 MB/s)'', ''8 MHz (16 MB/s)'', ''10 MHz
+      (20 MB/s)'']'
+    num_opts: '0'
+    option0: '0'
+    option1: '1'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[2000000, 4000000, 8000000, 10000000]'
+    orient: Qt.QVBoxLayout
+    type: int
+    value: '2000000'
+    widget: combo_box
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [968, 8]
+    state: enabled
+- name: hackrf
+  id: soapy_hackrf_source
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: amp_on
+    bandwidth: samp_rate*0.75
+    center_freq: freq_mhz*1e6
+    comment: Receive only
+    dev_args: ''
+    gain: if_gain
+    maxoutbuf: '0'
+    minoutbuf: '1048576'
+    samp_rate: samp_rate
+    type: fc32
+    vga: bb_gain
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 408]
+    state: enabled
+- name: readme_note
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'Radio recorder (IQ): see README.md in this folder'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 176]
+    state: enabled
+- name: recorder
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"SigMF recorder: saves IQ as 8-bit samples (the HackRF's own\
+      \ format) plus a small info file.\"\"\"\nimport datetime\nimport json\nimport\
+      \ os\nimport time\n\nimport numpy as np\nfrom gnuradio import gr\n\n\nclass\
+      \ blk(gr.sync_block):\n    \"\"\"Writes the input to a new file each time \"\
+      record\" is switched on.\n\n    Files: <folder>/iq_<date>_<time>_<kHz>kHz.sigmf-data\
+      \ and .sigmf-meta\n    One second at 2 Msps is 4 MB. HackRF Studio can open\
+      \ these files too.\n    \"\"\"\n\n    def __init__(self, folder=\"\", samp_rate=2e6,\
+      \ center_freq=100e6, record=False):\n        gr.sync_block.__init__(self, name=\"\
+      SigMF Recorder\", in_sig=[np.complex64], out_sig=None)\n        self.folder\
+      \ = folder or os.path.join(os.path.expanduser(\"~\"), \"HackRF Recordings\"\
+      )\n        self.samp_rate = samp_rate\n        self.center_freq = center_freq\n\
+      \        self.record = record\n        self._f = None\n        self._key = None\n\
+      \n    def _open(self):\n        os.makedirs(self.folder, exist_ok=True)\n  \
+      \      self._key = (self.samp_rate, self.center_freq)\n        stamp = time.strftime(\"\
+      iq_%Y%m%d_%H%M%S\")\n        base = os.path.join(self.folder, \"%s_%dkHz\" %\
+      \ (stamp, round(self.center_freq / 1e3)))\n        n = 1\n        name = base\n\
+      \        while os.path.exists(name + \".sigmf-data\"):\n            n += 1\n\
+      \            name = \"%s_%d\" % (base, n)\n        self._f = open(name + \"\
+      .sigmf-data\", \"wb\")\n        now = datetime.datetime.now(datetime.timezone.utc).isoformat().replace(\"\
+      +00:00\", \"Z\")\n        meta = {\n            \"global\": {\"core:datatype\"\
+      : \"ci8\", \"core:sample_rate\": float(self.samp_rate),\n                  \
+      \     \"core:version\": \"1.0.0\", \"core:hw\": \"HackRF One\",\n          \
+      \             \"core:recorder\": \"GNU Radio HackRF library\"},\n          \
+      \  \"captures\": [{\"core:sample_start\": 0, \"core:frequency\": float(self.center_freq),\n\
+      \                          \"core:datetime\": now}],\n            \"annotations\"\
+      : [],\n        }\n        with open(name + \".sigmf-meta\", \"w\", encoding=\"\
+      utf-8\") as m:\n            json.dump(meta, m, indent=2)\n        print(\"Recording\
+      \ to\", name + \".sigmf-data\", flush=True)\n\n    def _close(self):\n     \
+      \   if self._f is not None:\n            size = self._f.tell()\n           \
+      \ self._f.close()\n            self._f = None\n            print(\"Recording\
+      \ saved: %.1f MB, %.1f seconds\"\n                  % (size / 1e6, size / 2\
+      \ / self._key[0]), flush=True)\n\n    def work(self, input_items, output_items):\n\
+      \        x = input_items[0]\n        # A new frequency or sample rate starts\
+      \ a new file, so the info file stays true.\n        if self._f is not None and\
+      \ (not self.record or self._key != (self.samp_rate, self.center_freq)):\n  \
+      \          self._close()\n        if self.record:\n            if self._f is\
+      \ None:\n                self._open()\n            v = np.rint(x.view(np.float32)\
+      \ * 128.0)\n            np.clip(v, -128, 127, out=v)\n            v.astype(np.int8).tofile(self._f)\n\
+      \        return len(x)\n\n    def stop(self):\n        self._close()\n     \
+      \   return True\n"
+    affinity: ''
+    alias: ''
+    center_freq: freq_mhz*1e6
+    comment: 'Saves into HackRF Recordings
+
+      in your user folder'
+    folder: ''''''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    record: record
+    samp_rate: samp_rate
+  states:
+    _io_cache: '(''SigMF Recorder'', ''blk'', [(''folder'', "''''"), (''samp_rate'',
+      ''2000000.0''), (''center_freq'', ''100000000.0''), (''record'', ''False'')],
+      [(''0'', ''complex'', 1)], [], ''Writes the input to a new file each time "record"
+      is switched on.\n\nFiles: <folder>/iq_<date>_<time>_<kHz>kHz.sigmf-data and
+      .sigmf-meta\nOne second at 2 Msps is 4 MB. HackRF Studio can open these files
+      too.\n'', [''center_freq'', ''folder'', ''record'', ''samp_rate''])'
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 408]
+    state: enabled
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.2'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    ctrlpanel: 'False'
+    fc: freq_mhz*1e6
+    fftsize: '2048'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: 3,0,3,4
+    label: Level
+    label1: ''
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: ''''''
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '0'
+    ymin: '-120'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 776]
+    state: enabled
+- name: waterfall
+  id: qtgui_waterfall_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '0'
+    color10: '0'
+    color2: '0'
+    color3: '0'
+    color4: '0'
+    color5: '0'
+    color6: '0'
+    color7: '0'
+    color8: '0'
+    color9: '0'
+    comment: ''
+    fc: freq_mhz*1e6
+    fftsize: '2048'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: 6,0,3,4
+    int_max: '-30'
+    int_min: '-110'
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: ''''''
+    nconnections: '1'
+    showports: 'False'
+    type: complex
+    update_time: '0.10'
+    wintype: window.WIN_BLACKMAN_hARRIS
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 1144]
+    state: enabled
+
+connections:
+- [hackrf, '0', recorder, '0']
+- [hackrf, '0', spectrum, '0']
+- [hackrf, '0', waterfall, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0

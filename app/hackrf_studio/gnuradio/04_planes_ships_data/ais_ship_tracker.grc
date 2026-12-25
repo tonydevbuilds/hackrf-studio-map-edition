@@ -1,0 +1,716 @@
+options:
+  parameters:
+    author: HackRF GNU Radio library
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Live table and map of ships, both AIS channels (162 MHz)
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: ais_ship_tracker
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: AIS ship tracker
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    state: enabled
+
+blocks:
+- name: amp_on
+  id: variable_qtgui_check_box
+  parameters:
+    comment: 'Leave off near
+
+      strong transmitters'
+    'false': 'False'
+    gui_hint: 1,0,1,1
+    label: RF amp (+11 dB)
+    'true': 'True'
+    type: bool
+    value: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1120, 8]
+    state: enabled
+- name: bb_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: 'HackRF VGA gain.
+
+      0 to 62 in steps of 2'
+    gui_hint: 0,2,1,2
+    label: Baseband gain (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '2'
+    stop: '62'
+    value: '30'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [936, 8]
+    state: enabled
+- name: channel_taps
+  id: variable
+  parameters:
+    comment: Keeps one channel
+    value: firdes.low_pass(1, samp_rate, 8e3, 6e3)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [536, 8]
+    state: enabled
+- name: freq
+  id: variable
+  parameters:
+    comment: 'Halfway between the
+
+      two AIS channels'
+    value: '162000000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [384, 8]
+    state: enabled
+- name: if_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: 'HackRF LNA gain.
+
+      0 to 40 in steps of 8'
+    gui_hint: 0,0,1,2
+    label: IF gain (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '8'
+    stop: '40'
+    value: '40'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [752, 8]
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '6000000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [232, 8]
+    state: enabled
+- name: both_channels
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: 42e3
+    decim: '60'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fir_filter_ccf
+    width: 10e3
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 1144]
+    state: enabled
+- name: center_a
+  id: dc_blocker_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Forgives a radio that is
+
+      a little off frequency'
+    length: '140'
+    long_form: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [896, 408]
+    state: enabled
+- name: center_b
+  id: dc_blocker_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Forgives a radio that is
+
+      a little off frequency'
+    length: '140'
+    long_form: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [896, 776]
+    state: enabled
+- name: channel_a
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: '-25000'
+    comment: AIS channel A
+    decim: '125'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    taps: channel_taps
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [304, 408]
+    state: enabled
+- name: channel_b
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: '25000'
+    comment: AIS channel B
+    decim: '125'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    taps: channel_taps
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [304, 776]
+    state: enabled
+- name: demod_a
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: 48000/(2*3.14159265*2400)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 408]
+    state: enabled
+- name: demod_b
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: 48000/(2*3.14159265*2400)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 776]
+    state: enabled
+- name: hackrf
+  id: soapy_hackrf_source
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: amp_on
+    bandwidth: samp_rate*0.75
+    center_freq: freq
+    comment: Receive only
+    dev_args: ''
+    gain: if_gain
+    maxoutbuf: '0'
+    minoutbuf: '1048576'
+    samp_rate: samp_rate
+    type: fc32
+    vga: bb_gain
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 408]
+    state: enabled
+- name: nrzi_a
+  id: digital_diff_decoder_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    coding: digital.DIFF_NRZI
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    modulus: '2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2080, 408]
+    state: enabled
+- name: nrzi_b
+  id: digital_diff_decoder_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    coding: digital.DIFF_NRZI
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    modulus: '2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2080, 776]
+    state: enabled
+- name: packets_a
+  id: digital_hdlc_deframer_bp
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Also checks for errors
+    max: '64'
+    maxoutbuf: '0'
+    min: '11'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2376, 408]
+    state: enabled
+- name: packets_b
+  id: digital_hdlc_deframer_bp
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Also checks for errors
+    max: '64'
+    maxoutbuf: '0'
+    min: '11'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2376, 776]
+    state: enabled
+- name: readme_note
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'AIS ship tracker: see README.md in this folder'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 176]
+    state: enabled
+- name: ship_table
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Ship table and map: decodes AIS messages from the HDLC Deframer\
+      \ blocks.\"\"\"\nimport math\nimport threading\nimport time\n\nimport pmt\n\
+      from gnuradio import gr\nfrom PyQt5 import QtCore, QtGui, QtWidgets\n\n\nclass\
+      \ Panel(QtWidgets.QWidget):\n    \"\"\"A table of everything heard, next to\
+      \ a simple map (north is up).\"\"\"\n\n    def __init__(self, columns):\n  \
+      \      super().__init__()\n        self.columns = columns\n        self.rows\
+      \ = {}\n        self.table = QtWidgets.QTableWidget(0, len(columns))\n     \
+      \   self.table.setHorizontalHeaderLabels([c[0] for c in columns])\n        self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)\n\
+      \        self.table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeToContents)\n\
+      \        self.table.setMinimumSize(560, 260)\n        self.plot = Plot(self)\n\
+      \        self.status = QtWidgets.QLabel(\"Listening... nothing decoded yet\"\
+      )\n        box = QtWidgets.QGridLayout(self)\n        box.addWidget(self.status,\
+      \ 0, 0, 1, 2)\n        box.addWidget(self.table, 1, 0)\n        box.addWidget(self.plot,\
+      \ 1, 1)\n        box.setColumnStretch(0, 3)\n        box.setColumnStretch(1,\
+      \ 2)\n\n    def show_rows(self, rows, total):\n        self.rows = rows\n  \
+      \      self.status.setText(\"%d heard in the last few minutes, %d messages decoded\"\
+      \ % (len(rows), total)\n                            if total else \"Listening...\
+      \ nothing decoded yet\")\n        self.table.setRowCount(len(rows))\n      \
+      \  for r, row in enumerate(rows):\n            for c, (_, key, fmt) in enumerate(self.columns):\n\
+      \                v = row.get(key)\n                text = \"\" if v is None\
+      \ or v != v or v == \"\" else fmt % v\n                self.table.setItem(r,\
+      \ c, QtWidgets.QTableWidgetItem(text))\n        self.plot.update()\n\n\nclass\
+      \ Plot(QtWidgets.QWidget):\n    def __init__(self, panel):\n        super().__init__()\n\
+      \        self.panel = panel\n        self.setMinimumSize(320, 260)\n\n    def\
+      \ paintEvent(self, event):\n        p = QtGui.QPainter(self)\n        p.fillRect(self.rect(),\
+      \ QtGui.QColor(16, 24, 32))\n        w, h = self.width(), self.height()\n  \
+      \      pts = [r for r in self.panel.rows if r.get(\"lat\") is not None and r[\"\
+      lat\"] == r[\"lat\"]]\n        p.setPen(QtGui.QColor(140, 160, 175))\n     \
+      \   if not pts:\n            p.drawText(self.rect(), QtCore.Qt.AlignCenter,\
+      \ \"Positions will show here\")\n            return\n        lat0 = (min(r[\"\
+      lat\"] for r in pts) + max(r[\"lat\"] for r in pts)) / 2\n        lon0 = (min(r[\"\
+      lon\"] for r in pts) + max(r[\"lon\"] for r in pts)) / 2\n        shrink = max(0.05,\
+      \ math.cos(math.radians(lat0)))\n        nm = [((r[\"lon\"] - lon0) * 60 * shrink,\
+      \ (r[\"lat\"] - lat0) * 60, r) for r in pts]\n        reach = max(2.0, max(max(abs(x),\
+      \ abs(y)) for x, y, _ in nm) * 1.25)\n        scale = min(w, h) / 2 / reach\n\
+      \        p.drawText(8, 18, \"Map is %.0f nautical miles across\" % (2 * reach))\n\
+      \        p.drawText(8, h - 8, \"Center %.3f, %.3f\" % (lat0, lon0))\n      \
+      \  for x, y, r in nm:\n            px, py = int(w / 2 + x * scale), int(h /\
+      \ 2 - y * scale)\n            p.setBrush(QtGui.QColor(255, 200, 60))\n     \
+      \       p.setPen(QtGui.QColor(255, 200, 60))\n            p.drawEllipse(px -\
+      \ 4, py - 4, 8, 8)\n            trk = r.get(\"track\")\n            if trk is\
+      \ not None and trk == trk:\n                a = math.radians(trk)\n        \
+      \        p.drawLine(px, py, int(px + 18 * math.sin(a)), int(py - 18 * math.cos(a)))\n\
+      \            p.setPen(QtGui.QColor(230, 235, 240))\n            p.drawText(px\
+      \ + 8, py - 6, str(r[\"label\"]))\n\n\ndef parse_ais(data):\n    \"\"\"The useful\
+      \ fields of one AIS message (types 1-5, 18, 19, 21 and 24), or None.\"\"\"\n\
+      \    bits = \"\".join(\"{:08b}\".format(b) for b in data)\n\n    def u(a, n):\n\
+      \        return int(bits[a:a + n] or \"0\", 2)\n\n    def s(a, n):\n       \
+      \ v = u(a, n)\n        return v - (1 << n) if v >> (n - 1) else v\n\n    def\
+      \ text(a, n):\n        out = \"\".join(chr(c + 64 if c < 32 else c) for c in\
+      \ (u(i, 6) for i in range(a, a + n, 6)))\n        return out.split(\"@\")[0].strip()\n\
+      \n    if len(bits) < 40:\n        return None\n    kind = u(0, 6)\n    d = {\"\
+      type\": kind, \"mmsi\": \"%09d\" % u(8, 30)}\n\n    def place(lon_at, lat_at):\n\
+      \        lon, lat = s(lon_at, 28) / 600000.0, s(lat_at, 27) / 600000.0\n   \
+      \     if abs(lon) <= 180 and abs(lat) <= 90:          # 181/91 mean \"not available\"\
+      \n            d[\"lon\"], d[\"lat\"] = lon, lat\n\n    def motion(sog_at, cog_at):\n\
+      \        if u(sog_at, 10) != 1023:\n            d[\"speed\"] = u(sog_at, 10)\
+      \ / 10.0\n        if u(cog_at, 12) < 3600:\n            d[\"track\"] = u(cog_at,\
+      \ 12) / 10.0\n\n    if kind in (1, 2, 3) and len(bits) >= 168:\n        motion(50,\
+      \ 116)\n        place(61, 89)\n    elif kind == 4 and len(bits) >= 168:\n  \
+      \      d[\"name\"] = \"Base station\"\n        place(79, 107)\n    elif kind\
+      \ == 5 and len(bits) >= 420:\n        d[\"name\"] = text(112, 120)\n       \
+      \ d[\"dest\"] = text(302, 120)\n    elif kind in (18, 19) and len(bits) >= 168:\n\
+      \        motion(46, 112)\n        place(57, 85)\n        if kind == 19 and len(bits)\
+      \ >= 263:\n            d[\"name\"] = text(143, 120)\n    elif kind == 21 and\
+      \ len(bits) >= 272:\n        d[\"name\"] = text(43, 120)\n        place(164,\
+      \ 192)\n    elif kind == 24 and len(bits) >= 160 and u(38, 2) == 0:\n      \
+      \  d[\"name\"] = text(40, 120)\n    return d\n\n\nclass blk(gr.basic_block):\n\
+      \    \"\"\"Connect HDLC Deframer outputs here. Ships drop off after keep_s seconds.\"\
+      \"\"\n\n    def __init__(self, keep_s=600):\n        gr.basic_block.__init__(self,\
+      \ name=\"Ship Table and Map\", in_sig=None, out_sig=None)\n        self.keep_s\
+      \ = keep_s\n        self.total = 0\n        self.ships = {}\n        self.lock\
+      \ = threading.Lock()\n        self.message_port_register_in(pmt.intern(\"in\"\
+      ))\n        self.set_msg_handler(pmt.intern(\"in\"), self.handle)\n        self.widget\
+      \ = None\n\n    def handle(self, msg):\n        d = parse_ais(bytes(pmt.u8vector_elements(pmt.cdr(msg))))\n\
+      \        if d is None:\n            return\n        with self.lock:\n      \
+      \      self.total += 1\n            row = self.ships.setdefault(d[\"mmsi\"],\
+      \ {\"msgs\": 0})\n            row.update(d)\n            row[\"msgs\"] += 1\n\
+      \            row[\"seen\"] = time.time()\n            row[\"label\"] = row.get(\"\
+      name\") or row[\"mmsi\"]\n\n    def make_widget(self):\n        \"\"\"Called\
+      \ once by the snippet block, after the window exists.\"\"\"\n        self.widget\
+      \ = Panel([(\"MMSI\", \"mmsi\", \"%s\"), (\"Name\", \"name\", \"%s\"), (\"Knots\"\
+      , \"speed\", \"%.1f\"),\n                             (\"Course\", \"track\"\
+      , \"%.0f\"), (\"Latitude\", \"lat\", \"%.4f\"),\n                          \
+      \   (\"Longitude\", \"lon\", \"%.4f\"), (\"Destination\", \"dest\", \"%s\"),\n\
+      \                             (\"Msgs\", \"msgs\", \"%d\")])\n        self.timer\
+      \ = QtCore.QTimer(self.widget)\n        self.timer.timeout.connect(self.refresh)\n\
+      \        self.timer.start(500)\n        return self.widget\n\n    def refresh(self):\n\
+      \        now = time.time()\n        with self.lock:\n            self.ships\
+      \ = {k: v for k, v in self.ships.items() if now - v[\"seen\"] < self.keep_s}\n\
+      \            rows = [dict(r) for r in sorted(self.ships.values(), key=lambda\
+      \ r: r[\"label\"])]\n        self.widget.show_rows(rows, self.total)\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    keep_s: '600'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('Ship Table and Map', 'blk', [('keep_s', '600')], [('in', 'message',
+      1)], [], 'Connect HDLC Deframer outputs here. Ships drop off after keep_s seconds.',
+      ['keep_s'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2672, 592]
+    state: enabled
+- name: show_ship_table
+  id: snippet
+  parameters:
+    alias: ''
+    code: self.top_grid_layout.addWidget(self.ship_table.make_widget(), 2, 0, 4, 4)
+    comment: 'Puts the table
+
+      in the window'
+    priority: '0'
+    section: main_after_init
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1304, 8]
+    state: enabled
+- name: slicer_a
+  id: digital_binary_slicer_fb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1784, 408]
+    state: enabled
+- name: slicer_b
+  id: digital_binary_slicer_fb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1784, 776]
+    state: enabled
+- name: smooth_a
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: 7e3
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: '48000'
+    type: fir_filter_fff
+    width: 3e3
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1192, 408]
+    state: enabled
+- name: smooth_b
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: 7e3
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: '48000'
+    type: fir_filter_fff
+    width: 3e3
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1192, 776]
+    state: enabled
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.2'
+    axislabels: 'True'
+    bw: samp_rate/60
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    ctrlpanel: 'False'
+    fc: freq
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: 6,0,2,4
+    label: Level
+    label1: ''
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '''The two AIS channels are at 161.975 and 162.025 MHz'''
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '0'
+    ymin: '-120'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [304, 1144]
+    state: enabled
+- name: timing_a
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.12'
+    max_dev: '0.02'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: '5'
+    ted_gain: '1.0'
+    ted_type: digital.TED_GARDNER
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1488, 408]
+    state: enabled
+- name: timing_b
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.12'
+    max_dev: '0.02'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: '5'
+    ted_gain: '1.0'
+    ted_type: digital.TED_GARDNER
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1488, 776]
+    state: enabled
+
+connections:
+- [both_channels, '0', spectrum, '0']
+- [center_a, '0', smooth_a, '0']
+- [center_b, '0', smooth_b, '0']
+- [channel_a, '0', demod_a, '0']
+- [channel_b, '0', demod_b, '0']
+- [demod_a, '0', center_a, '0']
+- [demod_b, '0', center_b, '0']
+- [hackrf, '0', both_channels, '0']
+- [hackrf, '0', channel_a, '0']
+- [hackrf, '0', channel_b, '0']
+- [nrzi_a, '0', packets_a, '0']
+- [nrzi_b, '0', packets_b, '0']
+- [packets_a, out, ship_table, in]
+- [packets_b, out, ship_table, in]
+- [slicer_a, '0', nrzi_a, '0']
+- [slicer_b, '0', nrzi_b, '0']
+- [smooth_a, '0', timing_a, '0']
+- [smooth_b, '0', timing_b, '0']
+- [timing_a, '0', slicer_a, '0']
+- [timing_b, '0', slicer_b, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0

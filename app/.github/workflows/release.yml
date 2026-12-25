@@ -1,0 +1,185 @@
+# Builds the portable Windows app and attaches it to a GitHub Release.
+# Publish a release with a tag like v0.2.1 (matching hackrf_studio/__init__.py) to ship
+# an update; installed copies of HackRF Studio 2 offer it under Help > Check for updates.
+# Run it by hand (workflow_dispatch) to just get a test build as an artifact.
+name: Windows release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash -el {0}   # login shell so the conda env is active
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          environment-file: environment.yml
+          activate-environment: hackrf-studio
+
+      - name: Fix PySide6 / conda ICU clash
+        run: python tools/fix_qt_dll_conflict.py
+
+      - name: Self-tests
+        run: |
+          python tests/test_core.py
+          python tests/test_decoders.py
+          python tests/test_ble.py
+          python tests/test_wifi.py
+          python tests/test_fpv.py
+          python tests/test_drones.py
+          python tests/test_lrpt.py
+          python tests/test_satpass.py
+          python tests/test_lora.py
+          python tests/test_alerts.py
+          python tests/test_v05.py
+          python tests/test_ism.py
+          python tests/test_meters.py
+          python tests/test_hotspots.py
+          python tests/test_autotune.py
+          python tests/test_lockout.py
+          python tests/test_tv.py
+          python tests/test_sigid_real.py
+          python tests/test_soapy_recover.py
+          python tests/test_sonde.py
+          python tests/test_acars.py
+          python tests/test_webremote.py
+          python tests/test_v06.py
+          python tests/test_p25.py
+          python tests/test_rail.py
+          python tests/test_v07tools.py
+          python tests/test_trunk_analog.py
+          python tests/test_trunk_digital.py
+          python tests/test_imbe.py
+          python tests/test_scanner.py
+          python tests/test_usdata.py
+          python tests/test_displays.py
+          python tests/test_firmware.py
+          python tests/test_update_guard.py
+          python tests/test_update_result.py
+          python tests/test_layout_cleanup.py
+          python tests/test_explain.py
+          python tests/test_scan_schedule.py
+          python tests/test_signal_library.py
+          python tests/test_wf3d.py
+          python tests/test_flipper.py
+          python tests/test_hamdecoders.py
+          python tests/test_transmit.py
+          python tests/test_assistant.py
+          python tests/test_extras.py
+          python tests/test_gpu.py
+          python tests/test_gpu_controls.py
+
+      - name: Check tag matches app version
+        if: github.event_name == 'release'
+        run: |
+          v=$(python -c "import hackrf_studio; print(hackrf_studio.__version__)")
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} != app version $v"; exit 1; }
+
+      - name: Build with PyInstaller
+        run: |
+          python -m pip install "pyinstaller>=6.10"
+          pyinstaller --noconfirm --clean --distpath dist --workpath build packaging/hackrf_studio.spec
+          cp "packaging/READ ME FIRST.txt" HackRF_Frequency_Database.xlsx "dist/HackRF Studio 2/"
+
+      - name: Check the bundle
+        run: |
+          rc=0; "dist/HackRF Studio 2/HackRF Studio 2.exe" --self-test "$PWD/self-test.txt" || rc=$?
+          echo "exit code $rc"; cat self-test.txt.progress || true; cat self-test.txt || true
+          cat "$APPDATA/HackRF Studio/crash-2.log" 2>/dev/null || true
+          exit $rc
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path "dist/HackRF Studio 2" -DestinationPath HackRF-Studio-2-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HackRF-Studio-2-Windows
+          path: HackRF-Studio-2-Windows.zip
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: |
+            HackRF-Studio-2-Windows.zip
+            docs/guide/HackRF-Studio-2-Guide.pdf
+
+  # The GPU edition: the same app plus CuPy and the CUDA libraries, built as a separate
+  # "HackRF Studio 2 GPU" that installs next to the standard one.
+  build-gpu:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          environment-file: environment-gpu.yml
+          activate-environment: hackrf-studio-gpu
+
+      - name: Fix PySide6 / conda ICU clash
+        run: python tools/fix_qt_dll_conflict.py
+
+      - name: Self-tests
+        run: |
+          python tests/test_core.py
+          python tests/test_gpu.py
+          python tests/test_gpu_controls.py
+          python -c "import cupy; print('CuPy', cupy.__version__)"
+          python -c "import cupy.fft, importlib.util as u; print('nvmath cuFFT bindings:', u.find_spec('nvmath.bindings.cycufft') is not None)"
+          python -c "import pynvml, psutil; print('NVML and psutil bundled')"
+
+      - name: Check tag matches app version
+        if: github.event_name == 'release'
+        run: |
+          v=$(python -c "import hackrf_studio; print(hackrf_studio.__version__)")
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} != app version $v"; exit 1; }
+
+      - name: Build with PyInstaller
+        env:
+          HACKRF_EDITION: gpu
+        run: |
+          python -m pip install "pyinstaller>=6.10"
+          pyinstaller --noconfirm --clean --distpath dist --workpath build packaging/hackrf_studio.spec
+          cp "packaging/READ ME FIRST.txt" HackRF_Frequency_Database.xlsx "dist/HackRF Studio 2 GPU/"
+          cp "packaging/READ ME FIRST - GPU.txt" "dist/HackRF Studio 2 GPU/"
+
+      - name: Check the bundle
+        run: |
+          rc=0; "dist/HackRF Studio 2 GPU/HackRF Studio 2 GPU.exe" --self-test "$PWD/self-test.txt" || rc=$?
+          echo "exit code $rc"; cat self-test.txt.progress || true; cat self-test.txt || true
+          cat "$APPDATA/HackRF Studio/crash-2-gpu.log" 2>/dev/null || true
+          ls "dist/HackRF Studio 2 GPU/_internal/cuda/bin" || true
+          du -sh "dist/HackRF Studio 2 GPU"; exit $rc
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path "dist/HackRF Studio 2 GPU" -DestinationPath HackRF-Studio-2-GPU-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HackRF-Studio-2-GPU-Windows
+          path: HackRF-Studio-2-GPU-Windows.zip
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: HackRF-Studio-2-GPU-Windows.zip

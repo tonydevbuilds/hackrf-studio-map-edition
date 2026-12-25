@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121214">
+<meta name="referrer" content="no-referrer">
+<title>HackRF Studio Remote</title>
+<link rel="icon" href="/app_icon.png">
+<link rel="stylesheet" href="/remote.css">
+</head>
+<body>
+<div id="login" class="screen hidden">
+  <form id="loginForm" autocomplete="off">
+    <img src="/app_icon.png" alt="" class="logo">
+    <h1>HackRF Studio</h1>
+    <p>Enter the PIN shown on the PC, in the Phone remote tab.</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64" placeholder="PIN" aria-label="PIN">
+    <button id="loginBtn" type="submit">Log in</button>
+    <div id="loginMsg" class="msg" role="alert"></div>
+  </form>
+</div>
+
+<div id="main" class="hidden">
+  <header>
+    <div class="row">
+      <div id="freq" class="freq">---.--- ---</div>
+      <span class="unit">MHz</span>
+      <span id="conn" class="dot" title="Connection"></span>
+    </div>
+    <div class="row meta">
+      <span id="modeLbl" class="chip"></span>
+      <span id="bwLbl" class="chip"></span>
+      <span id="runLbl" class="chip"></span>
+      <span id="viewOnly" class="chip warn hidden">View only</span>
+    </div>
+    <div id="status" class="status"></div>
+  </header>
+
+  <div id="plots">
+    <canvas id="spec"></canvas>
+    <canvas id="wf"></canvas>
+  </div>
+
+  <section>
+    <div class="row tune">
+      <button class="ctl big" data-step="-1" aria-label="Step down">&minus;</button>
+      <select id="step" aria-label="Step size">
+        <option value="1000">1 kHz</option>
+        <option value="5000">5 kHz</option>
+        <option value="6250">6.25 kHz</option>
+        <option value="10000">10 kHz</option>
+        <option value="12500" selected>12.5 kHz</option>
+        <option value="25000">25 kHz</option>
+        <option value="100000">100 kHz</option>
+        <option value="200000">200 kHz</option>
+        <option value="1000000">1 MHz</option>
+      </select>
+      <button class="ctl big" data-step="1" aria-label="Step up">+</button>
+    </div>
+    <form id="freqForm" class="row">
+      <input id="freqIn" class="ctl grow" type="text" inputmode="decimal" placeholder="Frequency in MHz, e.g. 146.52" aria-label="Frequency in MHz">
+      <button class="ctl" type="submit">Tune</button>
+    </form>
+    <div id="modes" class="row wrap"></div>
+    <div class="row">
+      <button id="snapBtn" class="ctl grow">Snap to signal</button>
+      <button id="mysteryBtn" class="ctl grow">Mystery signal</button>
+    </div>
+    <div id="mystery" class="hint" role="status"></div>
+  </section>
+
+  <section id="macroSec" class="hidden">
+    <h2>Macros</h2>
+    <div id="macros" class="row wrap"></div>
+  </section>
+
+  <section>
+    <div class="row">
+      <button id="radioBtn" class="ctl grow">Start radio</button>
+    </div>
+    <label class="slider">LNA <output id="lnaOut">-</output> dB
+      <input id="lna" class="ctl" type="range" min="0" max="40" step="8" value="16"></label>
+    <label class="slider">VGA <output id="vgaOut">-</output> dB
+      <input id="vga" class="ctl" type="range" min="0" max="62" step="2" value="20"></label>
+    <label class="check"><input id="amp" class="ctl" type="checkbox"> RF amp (+14 dB; off near strong transmitters)</label>
+  </section>
+
+  <section>
+    <h2>Audio on this phone</h2>
+    <div class="row">
+      <button id="audioBtn" class="grow">&#9654; Listen</button>
+    </div>
+    <label class="slider">Phone volume
+      <input id="vol" type="range" min="0" max="1.5" step="0.05" value="1"></label>
+    <div class="hint">iPhone: turn off silent mode to hear audio.</div>
+  </section>
+
+  <section id="recvSec" class="hidden">
+    <h2>Receivers</h2>
+    <div id="receivers"></div>
+  </section>
+
+  <section>
+    <h2>Overnight log</h2>
+    <div class="row"><button id="nightBtn" class="ctl grow">Start</button></div>
+    <div id="nightText" class="hint" role="status"></div>
+  </section>
+
+  <section id="logSec" class="hidden">
+    <h2>Decoded</h2>
+    <div id="log" class="list"></div>
+  </section>
+
+  <section>
+    <h2>Presets</h2>
+    <input id="search" type="search" placeholder="Search presets" aria-label="Search presets">
+    <div id="presets" class="list"></div>
+  </section>
+
+  <footer class="row">
+    <a id="mapLink" href="/map" target="_blank" rel="noopener">Map</a>
+    <span class="grow"></span>
+    <span id="clients" class="hint"></span>
+    <button id="logoutBtn">Log out</button>
+  </footer>
+</div>
+<div id="toast" class="hidden" role="status"></div>
+<script src="/remote.js"></script>
+</body>
+</html>
