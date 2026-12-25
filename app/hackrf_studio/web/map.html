@@ -77,7 +77,8 @@ const sensorLayer = L.layerGroup().addTo(map);
 const heatLayer = L.layerGroup().addTo(map);
 const sondeLayer = L.layerGroup().addTo(map);
 const acarsLayer = L.layerGroup().addTo(map);
-const liveLayers = { 'Aircraft': aircraftLayer, 'Planes from the internet (adsb.lol)': netLayer, 'Ships (AIS)': shipLayer, 'APRS stations': aprsLayer,
+const phoneLayer = L.layerGroup().addTo(map);
+const liveLayers = { 'Phones': phoneLayer, 'Aircraft': aircraftLayer, 'Planes from the internet (adsb.lol)': netLayer, 'Ships (AIS)': shipLayer, 'APRS stations': aprsLayer,
                      'Drones (Remote ID)': droneLayer, 'Meshtastic nodes (LoRa)': meshLayer, 'Weather sensors': sensorLayer,
                      'Signal heat map': heatLayer,
                      'Weather balloons': sondeLayer, 'ACARS positions': acarsLayer };
@@ -414,6 +415,31 @@ function moveHome(lat, lon, acc, follow) {
   }
   if (follow) map.panTo([lat, lon], { animate: false });
 }
+// ---- phones that share their GPS (phones.py) ------------------------------------
+const phones = {};                                 // name -> {marker, trail, color}; "you" is this app's own GPS
+function phoneGet(key, color) {
+  return phones[key] || (phones[key] = { color, marker: null,
+    trail: L.polyline([], { color, weight: 4, opacity: .85, interactive: false }).addTo(phoneLayer) });
+}
+function phoneMove(key, color, lat, lon, point) {
+  const p = phoneGet(key, color);
+  if (point) p.trail.addLatLng([lat, lon]);
+  if (key === 'you') return;                       // moveHome draws that dot
+  if (p.marker) { p.marker.setLatLng([lat, lon]).setOpacity(1); return; }
+  p.marker = L.marker([lat, lon], { icon: L.divIcon({ html: `<div class="me" style="background:${esc(color)}"></div>`, className: '',
+    iconSize: [20, 20], iconAnchor: [10, 10] }), zIndexOffset: 900 }).addTo(phoneLayer)
+    .bindTooltip(`<b>${esc(key)}</b>`, { permanent: true, direction: 'right', offset: [12, 0], className: 'lbl' });
+}
+function phoneTrail(key, color, points) { phoneGet(key, color).trail.setLatLngs(points); }
+function phonesFresh(names) {
+  for (const [k, p] of Object.entries(phones)) if (p.marker) p.marker.setOpacity(names.includes(k) ? 1 : .4);
+}
+function phoneShow(key) { const m = phones[key] && phones[key].marker; if (m) { map.addLayer(phoneLayer); focusPoint(m.getLatLng().lat, m.getLatLng().lng, 15); } }
+function phoneRemove(key) {
+  const p = phones[key]; if (!p) return;
+  phoneLayer.removeLayer(p.trail); if (p.marker) phoneLayer.removeLayer(p.marker); delete phones[key];
+}
+function phonesClear() { for (const p of Object.values(phones)) p.trail.setLatLngs([]); }
 function focusPoint(lat, lon, zoom) { map.setView([lat, lon], Math.max(map.getZoom(), zoom || 14)); }
 
 // ---- weather sensors heard while driving ---------------------------------------

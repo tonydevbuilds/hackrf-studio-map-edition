@@ -16,6 +16,7 @@ from . import mappacks, netplanes
 from .adsb import AdsbTracker
 from .heatmap import HeatLogger, band_power
 from .sensormap import SensorMap
+from .phones import YOU, Phones
 
 WEB_DIR = os.path.join(os.path.dirname(__file__), "web")
 
@@ -163,6 +164,19 @@ class AircraftView(QtWidgets.QWidget):
         self.packs_btn.setMenu(menu)
         self.packs_btn.setEnabled(HAVE_WEBENGINE)
         bar.addWidget(self.packs_btn)
+        self.phones_btn = QtWidgets.QPushButton("📱 Phones")
+        self.phones_btn.setToolTip("Follow phones on the map: yours, and people who share their GPS with you.\n"
+                                   "Each phone runs an app that shares its GPS as NMEA over TCP, on the same Wi-Fi.")
+        self.phones = Phones(settings, self)
+        self.phones.moved.connect(self._phone_moved)
+        phones_menu = QtWidgets.QMenu(self.phones_btn)
+        phones_menu.aboutToShow.connect(self._fill_phones_menu)
+        self.phones_btn.setMenu(phones_menu)
+        self.phones_btn.setEnabled(HAVE_WEBENGINE)
+        bar.addWidget(self.phones_btn)
+        self._phones_timer = QtCore.QTimer(self)
+        self._phones_timer.timeout.connect(self._phones_tick)
+        self._phones_timer.start(5000)
         bar.addStretch(1)
         self.stats = QtWidgets.QLabel("")
         bar.addWidget(self.stats)
@@ -325,6 +339,7 @@ class AircraftView(QtWidgets.QWidget):
             self.settings.setValue("home_lat", self.lat_edit.text())
             self.settings.setValue("home_lon", self.lon_edit.text())
         self._js(f"moveHome({fix.lat}, {fix.lon}, {json.dumps(fix.acc_m)}, {json.dumps(self.gps_follow.isChecked())})")
+        self.phones.own_fix(fix)
 
     def gps_fix(self):
         """The latest live fix if it's fresh, else None."""
@@ -619,6 +634,87 @@ class AircraftView(QtWidgets.QWidget):
         if ok:
             for info in mappacks.installed(self.maps_root):
                 self._show_pack(info)
+            for key, p in [(YOU, self.phones.you)] + [(p.name, p) for p in self.phones.items]:
+                if p.trail:
+                    self._js(f"phoneTrail({json.dumps(key)}, {json.dumps(p.color)}, "
+                             f"{json.dumps([q[:2] for q in p.trail])})")
+
+    # ---- phones that share their GPS (phones.py) -----------------------------------
+    def _phone_moved(self, key: str, lat: float, lon: float, new_point: bool):
+        p = self.phones.you if key == YOU else next((p for p in self.phones.items if p.name == key), None)
+        if p is not None and self._map_ready:
+            self._js(f"phoneMove({json.dumps(key)}, {json.dumps(p.color)}, {lat}, {lon}, {json.dumps(new_point)})")
+
+    def _phones_tick(self):
+        if self.phones.items and self._map_ready:
+            self._js(f"phonesFresh({json.dumps([p.name for p in self.phones.items if self.phones.fresh(p)])})")
+
+    def _fill_phones_menu(self):
+        menu = self.phones_btn.menu()
+        menu.clear()
+        menu.addAction("Add a phone…").triggered.connect(self._ask_phone)
+        if self.phones.items:
+            menu.addSeparator()
+        for p in self.phones.items:
+            sub = menu.addMenu(p.name.replace("&", "&&") + ("" if self.phones.fresh(p) else "  (no GPS right now)"))
+            sub.addAction("Show on the map").triggered.connect(lambda _=False, n=p.name: self._show_phone(n))
+            state = sub.addAction(p.gps.status)
+            state.setEnabled(False)
+            sub.addAction("Remove").triggered.connect(lambda _=False, n=p.name: self.remove_phone(n))
+        menu.addSeparator()
+        save, clear = menu.addAction("Save the trails…"), menu.addAction("Clear the trails")
+        save.triggered.connect(self._save_trails)
+        clear.triggered.connect(self._clear_trails)
+        save.setEnabled(self.phones.has_trails())
+        clear.setEnabled(self.phones.has_trails())
+
+    def _ask_phone(self):
+        d = QtWidgets.QDialog(self)
+        d.setWindowTitle("Add a phone")
+        form = QtWidgets.QFormLayout(d)
+        note = QtWidgets.QLabel("On the phone, start an app that shares its GPS as NMEA over TCP, such as GPS Server for OpenCPN on "
+                                "Android or GPS2IP on an iPhone. Then type the address it shows. The phone and this computer must be on the same "
+                                "Wi-Fi.\n\nOnly add people who know and agree. They can stop at any time by closing the app.")
+        note.setWordWrap(True)
+        name, address = QtWidgets.QLineEdit(), QtWidgets.QLineEdit()
+        name.setPlaceholderText("Name to show on the map")
+        address.setPlaceholderText("192.168.1.20:10110")
+        form.addRow(note)
+        form.addRow("Name", name)
+        form.addRow("Address", address)
+        box = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
+        form.addRow(box)
+        box.rejected.connect(d.reject)
+
+        def ok():
+            try:
+                self.phones.add(name.text(), address.text())
+            except ValueError as e:
+                QtWidgets.QMessageBox.information(d, "Add a phone", str(e))
+                return
+            d.accept()
+        box.accepted.connect(ok)
+        d.exec()
+
+    def _show_phone(self, name: str):
+        self._js(f"phoneShow({json.dumps(name)})")
+
+    def remove_phone(self, name: str):
+        self.phones.remove(name)
+        self._js(f"phoneRemove({json.dumps(name)})")
+
+    def _clear_trails(self):
+        self.phones.clear_trails()
+        self._js("phonesClear()")
+
+    def _save_trails(self):
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Save the trails", "trails.gpx", "GPX track (*.gpx)")
+        if path:
+            try:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(self.phones.gpx())
+            except OSError as e:
+                QtWidgets.QMessageBox.warning(self, "Save the trails", str(e))
 
     # ---- planes from the internet (netplanes.py): only while their layer is on --------
     def _net_tick(self):

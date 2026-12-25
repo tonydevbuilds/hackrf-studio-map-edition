@@ -215,6 +215,16 @@ TOPICS: list[Topic] = [
       "Planes your own radio hears are under Aircraft and are drawn larger. There are gaps where nobody has a receiver. "
       "If the network is busy, the app waits and tries again. While it's on, adsb.lol is sent the rough middle of the map.",
       (("Open the Map", "page", "map"),)),
+    T("phones", "Follow a phone on the map",
+      "phone phones track tracking follow my gps android iphone family member members friend trail trails moving dot live location",
+      "The map can follow up to 8 phones that share their GPS, each with a name, a color and a trail.\n"
+      "1. On the phone, start an app that shares its GPS as NMEA over TCP, such as GPS Server for OpenCPN (Android) or GPS2IP (iPhone).\n"
+      "2. Put the phone on the same Wi-Fi as this computer.\n"
+      "3. Open the Map, press Phones, then Add a phone.\n"
+      "4. Type a name and the address the phone app shows.\n"
+      "Only add people who know and agree. They stop sharing by closing the app. Trails are kept until you close "
+      "HackRF Studio, unless you press Save the trails.",
+      (("Open the Map", "page", "map"),)),
     T("mapslow", "Fix a slow or stuttering map",
       "map stutter stuttering stutters lag laggy slow choppy refreshing refresh black bars smooth",
       "Every layer that is on has to be drawn, so fewer layers make a smoother map.\n"

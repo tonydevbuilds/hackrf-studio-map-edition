@@ -49,7 +49,8 @@ def test_questions_about_the_wisconsin_map_find_the_right_topic():
             "planes from the internet": "netplanes", "what is adsb.lol": "netplanes",
             "the map is stuttering": "mapslow", "black bars on the map": "mapslow", "the map is slow": "mapslow",
             "ham repeater frequencies on the map": "maprepeaters", "what radio frequencies are on the map": "maprepeaters",
-            "use the map without internet": "mapoffline", "add a map pack": "mappack"}
+            "use the map without internet": "mapoffline", "add a map pack": "mappack",
+            "follow my phone on the map": "phones", "track my gps": "phones", "add a family member": "phones"}
     wrong = {q: G.answer(q, CTX).topics for q, t in want.items() if G.answer(q, CTX).topics[:1] != [t]}
     assert not wrong, wrong
 
@@ -59,7 +60,8 @@ def test_the_map_names_in_the_answers_exist():
     shown = "".join(open(os.path.join(here, f), encoding="utf-8").read()
                     for f in ("web/map.html", "web/mappack.js", "aircraft_view.py"))
     for name in ("All on", "All off", "Reset", "Plain background", "Planes from the internet", "Map packs",
-                 "Add a map pack", "Aircraft", "Live from your radio"):
+                 "Add a map pack", "Aircraft", "Live from your radio", "Phones",
+                 "Add a phone", "Save the trails"):
         assert name in shown and any(name in t.text for t in TOPICS), name
 
 

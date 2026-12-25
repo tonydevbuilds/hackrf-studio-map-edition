@@ -1039,6 +1039,7 @@ class MainWindow(LookMixin, GpuMixin, UpdatesMixin, ReceiversMixin, DronesMixin,
         self._stop_extra()
         self.stop_remote()
         self.aircraft.gps.stop()
+        self.aircraft.phones.stop()
         if self.tray is not None:
             self.tray.hide()
         self._stop_sweeps()
