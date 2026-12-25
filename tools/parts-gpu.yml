@@ -1,6 +1,7 @@
-# conda environment for HackRF Studio 2 (Windows, macOS or Linux)
-#   conda env create -f environment.yml
-name: hackrf-studio
+# conda environment for HackRF Studio 2 GPU (NVIDIA CUDA through CuPy)
+#   conda env create -f environment-gpu.yml
+# Same as environment.yml plus CuPy and the CUDA 12 libraries it uses (cuFFT, NVRTC, runtime).
+name: hackrf-studio-gpu
 channels:
   - conda-forge
 dependencies:
@@ -20,4 +21,12 @@ dependencies:
   - soapysdr-module-bladerf
   - openpyxl                 # Excel import/export of the frequency list
   - psutil                   # processor load on the status bar (optional: os.times() without it)
+  # GPU (CUDA 12.9 covers GTX 900 series up to RTX 50 series; needs an NVIDIA driver from 2023 or newer)
+  - cuda-version=12.9
+  - cupy-core
+  - nvmath-python-core     # CuPy 14.3+ (conda-forge) does its FFTs through nvmath's cuFFT bindings
+  - libcufft
+  - cuda-nvrtc
+  - cuda-cudart
+  - pyopengl               # the 3D waterfall is drawn by the graphics card (wf3d.py)
   - pip
