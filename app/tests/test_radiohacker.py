@@ -108,7 +108,7 @@ def test_the_app_hands_it_the_recording_and_lets_go_of_the_radio(tmp_path, monke
     app, w = _win()
     out = tmp_path / "argv.txt"
     fake = tmp_path / "python"                       # stands in for the analyzer's Python
-    fake.write_text(f'#!/bin/sh\necho "$@" > "{out}.part"; mv "{out}.part" "{out}"\n')
+    fake.write_text(f'#!/bin/sh\necho "$@" > "{out}.part"; mv "{out}.part" "{out}"; echo RADIOHACKER-READY\n')
     fake.chmod(0o755)
     monkeypatch.setenv("HACKRF_STUDIO_URH", str(fake))
     monkeypatch.setattr(R, "folder", lambda: str(tmp_path / "copies"))
@@ -133,3 +133,44 @@ def test_it_is_in_the_tools_menu_and_says_so_when_it_is_missing(monkeypatch):
     tools = [m for m in w.menuBar().actions() if m.text() == "&Tools"][0].menu()
     [a for a in tools.actions() if "Universal Radio Hacker" in a.text()][0].trigger()
     assert said and "START HERE" in said[0]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the stand-in program is a shell script")
+@pytest.mark.parametrize("script,complains", [("echo RADIOHACKER-READY; sleep 3", False), ("echo no window; exit 3", True)])
+def test_a_box_shows_while_it_opens_and_a_failure_is_shown(tmp_path, monkeypatch, script, complains):
+    from test_assistant import _win
+    app, w = _win()
+    fake = tmp_path / "python"
+    fake.write_text(f"#!/bin/sh\nsleep 0.6; {script}\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("HACKRF_STUDIO_URH", str(fake))
+    monkeypatch.setattr(R, "folder", lambda: str(tmp_path / "copies"))
+    said = []
+    monkeypatch.setattr(QtWidgets.QMessageBox, "warning", staticmethod(lambda *a: said.append(a[2])))
+    w.open_radio_hacker()
+    box = w._hacker_box
+    assert box.isVisible() and "Universal Radio Hacker" in box.labelText()
+    end = time.time() + 10
+    while time.time() < end and box.isVisible():
+        app.processEvents()
+        time.sleep(0.02)
+    assert not box.isVisible()
+    assert (said and "no window" in said[0]) if complains else not said
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the stand-in program is a shell script")
+def test_clicking_again_while_it_opens_does_not_start_a_second_one(tmp_path, monkeypatch):
+    from test_assistant import _win
+    app, w = _win()
+    fake, count = tmp_path / "python", tmp_path / "count"
+    fake.write_text(f'#!/bin/sh\necho x >> "{count}"; sleep 0.5; echo RADIOHACKER-READY; sleep 1\n')
+    fake.chmod(0o755)
+    monkeypatch.setenv("HACKRF_STUDIO_URH", str(fake))
+    monkeypatch.setattr(R, "folder", lambda: str(tmp_path / "copies"))
+    w.open_radio_hacker()
+    w.open_radio_hacker()
+    end = time.time() + 10
+    while time.time() < end and w._hacker_box.isVisible():
+        app.processEvents()
+        time.sleep(0.02)
+    assert count.read_text().split() == ["x"] and not w._hacker_box.isVisible()

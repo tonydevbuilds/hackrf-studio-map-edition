@@ -86,6 +86,12 @@ def shortcut_target(exe: str | None = None) -> dict:
             exe = os.path.abspath(exe)
         return {"target": exe, "args": "", "workdir": ntpath.dirname(exe), "icon": f"{exe},0",
                 "window": 1}
+    start = os.environ.get("HACKRF_STUDIO_LAUNCHER", "")       # set up by START HERE (launch.py)
+    if start:
+        folder = os.path.dirname(start)
+        icon = os.path.join(folder, "packaging", "hackrf_studio.ico")
+        return {"target": os.path.join(os.path.dirname(sys.executable), "pythonw.exe"), "args": f'"{start}"',
+                "workdir": folder, "icon": f"{icon},0" if os.path.isfile(icon) else "", "window": 1}
     root = _root()
     bat = os.path.join(root, "run_windows.bat")
     icon = os.path.join(root, "packaging", "hackrf_studio.ico")

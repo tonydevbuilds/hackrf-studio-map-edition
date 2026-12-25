@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OPENER = os.path.join(HERE, "radiohacker_open.py")
 ENV_VAR = "HACKRF_STUDIO_URH"           # the Python that has it
 BIG = 500_000_000                       # it loads a whole recording into memory: ask first above this
+READY = "RADIOHACKER-READY"             # radiohacker_open.py prints this once the window is up
 
 # its name for each kind of sample
 SIGMF = {"ci8": ".complex16s", "cu8": ".complex16u", "ci16": ".complex32s", "cu16": ".complex32u",
@@ -97,9 +98,9 @@ def log_path() -> str:
     return os.path.join(folder(), "radiohacker.log")
 
 
-def read_log(limit: int = 3000) -> str:
+def read_log(limit: int = 3000, path: str = "") -> str:
     try:
-        with open(log_path(), "rb") as f:
+        with open(path or log_path(), "rb") as f:
             return f.read()[-limit:].decode("utf-8", "replace").strip()
     except OSError:
         return ""

@@ -3,7 +3,7 @@
 HackRF Studio 2 (GPU edition) with a detailed map of Wisconsin, live planes, phones on the map, Universal Radio Hacker for taking apart unknown signals, and a one-click start for Windows.
 The main program lives at [hackrf-studio-2](https://github.com/tonydevbuilds/hackrf-studio-2).
 
-**To run it:** Code > Download ZIP, extract it, and double-click `START HERE.bat`. The first start downloads about 1 GB and needs about 5 GB of free space. It uses an NVIDIA card (GTX 900 series or newer, driver from 2023 or newer) and runs on the processor without one.
+**To run it:** Code > Download ZIP, extract it, and double-click `START HERE.bat` once. It puts **HackRF Studio Map Edition** and **Radio Hacker** icons on your desktop; use those from then on. The first start downloads about 1 GB and needs about 5 GB of free space. It uses an NVIDIA card (GTX 900 series or newer, driver from 2023 or newer) and runs on the processor without one.
 
 - `app/` the program
 - `map/wisconsin/` the Wisconsin map

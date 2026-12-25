@@ -55,15 +55,22 @@ echo   Radio Hacker could not be added just now. HackRF Studio will still open,
 echo   and START HERE will try again next time.
 
 :go
-if exist "%HOME_DIR%\ready-urh.txt" set "HACKRF_STUDIO_URH=%HOME_DIR%\env-urh\python.exe"
 echo.
 nvidia-smi -L >nul 2>nul
 if errorlevel 1 echo   No NVIDIA card or driver found. It will run on the processor instead.
-echo   Opening HackRF Studio. Keep this window open while you use it.
+echo   Putting the program and its desktop icons in place...
+xcopy "app" "%HOME_DIR%\app\" /E /I /Q /Y >nul
+if errorlevel 1 goto :busy
 call :paths
-cd app
-"%ENVDIR%\python.exe" -m hackrf_studio %*
-if errorlevel 1 goto :crashed
+pushd "%HOME_DIR%\app"
+"%ENVDIR%\python.exe" -m hackrf_studio.launch --make-icons
+if errorlevel 1 echo   The desktop icons could not be made. The program opens just the same.
+popd
+echo.
+echo   Done. From now on, just double-click "HackRF Studio Map Edition" on your desktop.
+echo   Opening it now. This window closes by itself.
+start "" "%ENVDIR%\pythonw.exe" "%HOME_DIR%\app\start_app.pyw" %*
+timeout /t 12 >nul
 exit /b 0
 
 :paths
@@ -89,9 +96,10 @@ echo.
 pause
 exit /b 1
 
-:crashed
+:busy
 echo.
-echo   HackRF Studio closed with an error. Send Claude a picture of this window.
+echo   The program's files are in use. Close HackRF Studio, then double-click
+echo   START HERE again.
 echo.
 pause
 exit /b 1

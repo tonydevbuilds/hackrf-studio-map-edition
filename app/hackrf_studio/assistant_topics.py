@@ -164,7 +164,7 @@ TOPICS: list[Topic] = [
       "1. Tune to the signal, press Record IQ, set the signal off, then stop. A few seconds is plenty.\n"
       "2. Open Recordings, pick that file and press Radio Hacker.\n"
       "3. The bits show under the waveform. If they look wrong, press Autodetect parameters or change Modulation.\n"
-      "Press Start here again when you're done, as only one program can use the HackRF at a time. "
+      "You can also open it from the Radio Hacker icon on your desktop. Press Start here again when you're done, as only one program can use the HackRF at a time. "
       "It can also transmit: replay only your own devices, and most bands need a license.",
       (("Open Recordings", "page", "recordings"),)),
     T("mystery", "Go to the strongest signal and name it",

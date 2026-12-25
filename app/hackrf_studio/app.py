@@ -1084,6 +1084,9 @@ def main():
     app.setPalette(pal)
     w = MainWindow()
     w.show()
+    ready = os.environ.pop("HACKRF_STUDIO_READY", "")
+    if ready:                       # a desktop icon shows "Starting" until this file appears (launch.py)
+        QtCore.QTimer.singleShot(0, lambda: open(ready, "w").close())
     if "--sim" in sys.argv:
         w.src_combo.setCurrentIndex(1)
         w.start_btn.setChecked(True)

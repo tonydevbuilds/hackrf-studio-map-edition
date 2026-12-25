@@ -368,6 +368,14 @@ class LookMixin:
                 self, title, "Universal Radio Hacker isn't installed yet.\n\nClose HackRF Studio and double-click "
                 "START HERE again: it adds it. (Running from source: see the User Guide.)")
             return
+        opening = getattr(self, "_hacker_opening", None)        # (the watching timer, its box, the program)
+        if opening:
+            timer, box, proc = opening
+            if timer.isActive() and proc.poll() is None:
+                box.show()                                     # still on its way: don't start a second one
+                return
+            timer.stop()
+            box.hide()
         path = None
         if entry is not None:
             if entry.size > R.BIG and QtWidgets.QMessageBox.question(
@@ -389,11 +397,33 @@ class LookMixin:
         if path and not hacker.python:
             QtWidgets.QMessageBox.information(self, title, f"In it, press File > Open and choose:\n{path}")
 
-        def check(proc=proc):
-            if proc.poll() not in (None, 0):
-                QtWidgets.QMessageBox.warning(self, title, f"It stopped right away.\n\nWhat it said:\n"
-                                              f"{R.read_log() or '(nothing)'}\n\nThe full log is in {R.log_path()}.")
-        QtCore.QTimer.singleShot(12000, check)
+        def failed():
+            QtWidgets.QMessageBox.warning(self, title, f"It stopped before its window opened.\n\nWhat it said:\n"
+                                          f"{R.read_log() or '(nothing)'}\n\nThe full log is in {R.log_path()}.")
+        if not hacker.python:
+            QtCore.QTimer.singleShot(12000, lambda: proc.poll() not in (None, 0) and failed())
+            return
+        # its window can take a while the first time: show that something is happening until it is up
+        box = QtWidgets.QProgressDialog("Opening Universal Radio Hacker…\nThe first time can take a minute or two.",
+                                        "Hide", 0, 0, self)
+        box.setWindowTitle(title)
+        box.setMinimumDuration(0)
+        box.setAutoClose(False)
+        box.setAutoReset(False)
+        box.show()
+        self._hacker_box = box
+        timer, end, log = QtCore.QTimer(box), time.monotonic() + 300, R.log_path()
+        self._hacker_opening = (timer, box, proc)
+
+        def watch():
+            up, stopped = R.READY in R.read_log(100_000, log), proc.poll() is not None
+            if up or stopped or time.monotonic() > end:
+                timer.stop()
+                box.hide()
+                if stopped and not up:
+                    failed()
+        timer.timeout.connect(watch)
+        timer.start(300)
 
     def _open_flowgraph_file(self):
         from . import grc
